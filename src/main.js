@@ -1,0 +1,746 @@
+import { VITALS_CONFIG } from './data/clinical-options.js';
+import {
+  buildAnonymizedSummary,
+  classifyVitalNumber,
+  createDefaultPatient
+} from './engine/physiology.js';
+import { evaluateDifferentials } from './engine/scorer.js';
+import { renderDDPane } from './ui/dd-pane.js';
+import { renderDiseaseModal } from './ui/detail-modal.js';
+import { escHtml } from './ui/icons.js';
+import { renderInputPane } from './ui/input-pane.js';
+import { renderBedsModal, renderTopHeader } from './ui/patient-bar.js';
+
+const STORAGE_KEY = 'er_ruleout_state_v1';
+const MAX_PATIENTS = 10;
+
+const appState = {
+  patients: [],
+  activeId: null,
+  sortBy: 'severity',
+  activePane: 0,
+  uiState: {
+    openSections: {},
+    openNumericVitals: {},
+    forceShowAbdGrid: false,
+    showBedsModal: false,
+    openDiseaseId: null
+  },
+  aiState: {
+    loading: false,
+    error: null
+  },
+  undoSnapshot: null
+};
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed.patients) && parsed.patients.length > 0) {
+        appState.patients = parsed.patients.slice(0, MAX_PATIENTS);
+        appState.activeId = parsed.activeId || appState.patients[0].id;
+        appState.sortBy = parsed.sortBy === 'likelihood' ? 'likelihood' : 'severity';
+        if (!appState.patients.some((p) => p.id === appState.activeId)) {
+          appState.activeId = appState.patients[0].id;
+        }
+        return;
+      }
+    }
+  } catch (err) {
+    console.warn('Could not load saved beds:', err);
+  }
+  const initial = createDefaultPatient('Bed 1');
+  appState.patients = [initial];
+  appState.activeId = initial.id;
+}
+
+function saveStore() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        patients: appState.patients,
+        activeId: appState.activeId,
+        sortBy: appState.sortBy
+      })
+    );
+  } catch (err) {
+    console.warn('Could not persist beds:', err);
+  }
+}
+
+function getActivePatient() {
+  return appState.patients.find((p) => p.id === appState.activeId) || appState.patients[0];
+}
+
+function setNestedArrayToggle(obj, path, id) {
+  const parts = path.split('.');
+  let ref = obj;
+  for (let i = 0; i < parts.length - 1; i += 1) {
+    ref = ref[parts[i]];
+  }
+  const key = parts[parts.length - 1];
+  const arr = Array.isArray(ref[key]) ? ref[key] : [];
+  if (arr.includes(id)) {
+    ref[key] = arr.filter((x) => x !== id);
+  } else {
+    ref[key] = [...arr, id];
+  }
+}
+
+const dom = {
+  header: document.getElementById('top-header'),
+  track: document.getElementById('swipe-track'),
+  paneInput: document.getElementById('pane-input'),
+  paneDD: document.getElementById('pane-dd'),
+  modalRoot: document.getElementById('modal-root'),
+  toastRoot: document.getElementById('toast-root')
+};
+
+let toastTimer = null;
+function showToast(message, withUndo = false) {
+  if (!dom.toastRoot) return;
+  if (toastTimer) clearTimeout(toastTimer);
+  dom.toastRoot.innerHTML = `
+    <div class="toast-banner">
+      <span>${escHtml(message)}</span>
+      ${withUndo ? '<button type="button" class="toast-undo-btn" data-action="undo-action">Undo</button>' : ''}
+    </div>
+  `;
+  toastTimer = setTimeout(() => {
+    dom.toastRoot.innerHTML = '';
+    appState.undoSnapshot = null;
+  }, 5500);
+}
+
+function renderAll({ skipInputPaneRebuild = false } = {}) {
+  const patient = getActivePatient();
+  patient.updatedAt = Date.now();
+  saveStore();
+
+  const evalResult = evaluateDifferentials(patient, appState.sortBy);
+
+  dom.header.innerHTML = renderTopHeader({
+    patient,
+    patients: appState.patients,
+    counts: evalResult.counts,
+    phys: evalResult.phys,
+    activePane: appState.activePane
+  });
+
+  if (!skipInputPaneRebuild) {
+    const prevScroll = dom.paneInput.scrollTop;
+    dom.paneInput.innerHTML = renderInputPane({
+      patient,
+      phys: evalResult.phys,
+      uiState: appState.uiState
+    });
+    dom.paneInput.scrollTop = prevScroll;
+  } else {
+    syncLiveInlineBadges(patient, evalResult.phys);
+  }
+
+  const prevDDScroll = dom.paneDD.scrollTop;
+  dom.paneDD.innerHTML = renderDDPane({
+    patient,
+    evalResult,
+    sortBy: appState.sortBy,
+    aiState: appState.aiState
+  });
+  dom.paneDD.scrollTop = prevDDScroll;
+
+  renderModals(patient, evalResult);
+}
+
+function syncLiveInlineBadges(patient, phys) {
+  // Update vital block badges and active pill highlights without replacing inputs
+  VITALS_CONFIG.forEach((cfg) => {
+    const block = dom.paneInput.querySelector(`[data-vital-block="${cfg.key}"]`);
+    if (!block) return;
+    const vs = patient.vitals[cfg.key];
+    const numBucket =
+      cfg.type === 'bp'
+        ? classifyVitalNumber('bp', vs.sbp, vs.dbp)
+        : classifyVitalNumber(cfg.key, vs.value);
+    const activeBucket = numBucket || vs.bucket;
+    const statusEl = block.querySelector(`[data-vital-status="${cfg.key}"]`);
+    if (statusEl) {
+      if (activeBucket) {
+        const matched = cfg.buckets.find((b) => b.id === activeBucket);
+        statusEl.textContent = matched ? matched.label : activeBucket;
+        statusEl.className = `mini-status ${matched?.level === 'normal' ? 'status-confirmed' : `status-${matched?.level || 'warn'}`}`;
+      } else {
+        statusEl.textContent = 'Assumed Normal';
+        statusEl.className = 'mini-status status-assumed';
+      }
+    }
+    block.querySelectorAll('.vital-pill').forEach((btn) => {
+      btn.classList.toggle('is-selected', btn.dataset.bucket === activeBucket);
+    });
+  });
+
+  const siBadge = dom.paneInput.querySelector('#si-live-badge');
+  if (siBadge) {
+    siBadge.textContent =
+      phys.shockIndex !== null
+        ? `SI ${phys.shockIndex}`
+        : phys.shockIndexEstimated
+        ? 'High Shock Risk'
+        : 'Normal Hemodynamics';
+    siBadge.classList.toggle('is-alert', Boolean(phys.shockIndex >= 1 || phys.shockIndexEstimated));
+  }
+
+  const abgInterp = dom.paneInput.querySelector('#abg-interp-live');
+  if (abgInterp) {
+    if (phys.abgSummary) {
+      abgInterp.innerHTML = `<strong>Auto VBG/ABG:</strong> ${escHtml(phys.abgSummary)}`;
+      abgInterp.classList.add('is-visible');
+    } else {
+      abgInterp.innerHTML = '';
+      abgInterp.classList.remove('is-visible');
+    }
+  }
+}
+
+function renderModals(patient, evalResult) {
+  if (appState.uiState.showBedsModal) {
+    dom.modalRoot.innerHTML = renderBedsModal({
+      patients: appState.patients,
+      activeId: appState.activeId,
+      evaluateFn: (p) => evaluateDifferentials(p, appState.sortBy)
+    });
+    return;
+  }
+
+  if (appState.uiState.openDiseaseId) {
+    const disease = evalResult.results.find((r) => r.id === appState.uiState.openDiseaseId);
+    if (disease) {
+      dom.modalRoot.innerHTML = renderDiseaseModal({ disease, patient });
+      return;
+    }
+    appState.uiState.openDiseaseId = null;
+  }
+
+  dom.modalRoot.innerHTML = '';
+}
+
+function scrollToPane(paneIndex, smooth = true) {
+  appState.activePane = paneIndex;
+  const width = dom.track.clientWidth;
+  dom.track.scrollTo({
+    left: paneIndex * width,
+    behavior: smooth ? 'smooth' : 'auto'
+  });
+  const patient = getActivePatient();
+  const evalResult = evaluateDifferentials(patient, appState.sortBy);
+  dom.header.innerHTML = renderTopHeader({
+    patient,
+    patients: appState.patients,
+    counts: evalResult.counts,
+    phys: evalResult.phys,
+    activePane: appState.activePane
+  });
+}
+
+async function runGeminiConsult() {
+  const patient = getActivePatient();
+  const evalResult = evaluateDifferentials(patient, appState.sortBy);
+
+  if (!navigator.onLine) {
+    appState.aiState = {
+      loading: false,
+      error: 'You appear to be offline. The offline rule-out list above works without internet; retry AI Consult when connected.'
+    };
+    renderAll({ skipInputPaneRebuild: true });
+    return;
+  }
+
+  appState.aiState = { loading: true, error: null };
+  renderAll({ skipInputPaneRebuild: true });
+
+  try {
+    const summary = buildAnonymizedSummary(patient, evalResult.phys);
+    const localTopDifferentials = evalResult.results.slice(0, 6).map((d) => ({
+      name: d.name,
+      severity: d.severity,
+      likelihoodLabel: d.likelihoodLabel
+    }));
+
+    const resp = await fetch('/api/consult', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        clinicalSummary: summary,
+        localTopDifferentials
+      })
+    });
+
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      throw new Error(data.error || `Server error (${resp.status})`);
+    }
+
+    patient.aiConsult = data.consult;
+    appState.aiState = { loading: false, error: null };
+    renderAll({ skipInputPaneRebuild: true });
+  } catch (err) {
+    appState.aiState = {
+      loading: false,
+      error: err?.message || 'Unable to reach /api/consult. Ensure GEMINI_API_KEY is configured in Vercel.'
+    };
+    renderAll({ skipInputPaneRebuild: true });
+  }
+}
+
+function handleAction(actionEl, event) {
+  const action = actionEl.dataset.action;
+  const patient = getActivePatient();
+
+  switch (action) {
+    case 'switch-pane': {
+      const targetPane = Number(actionEl.dataset.pane || 0);
+      scrollToPane(targetPane, true);
+      break;
+    }
+
+    case 'open-beds': {
+      appState.uiState.showBedsModal = true;
+      renderAll({ skipInputPaneRebuild: true });
+      break;
+    }
+
+    case 'close-beds-modal': {
+      if (event.target.classList.contains('modal-backdrop') || actionEl.closest('.close-circle-btn')) {
+        appState.uiState.showBedsModal = false;
+        renderAll({ skipInputPaneRebuild: true });
+      }
+      break;
+    }
+
+    case 'create-bed': {
+      if (appState.patients.length >= MAX_PATIENTS) return;
+      const bedNoInput = document.getElementById('new-bed-no');
+      const ageInput = document.getElementById('new-bed-age');
+      const sexSelect = document.getElementById('new-bed-sex');
+      const newPt = createDefaultPatient((bedNoInput?.value || '').trim() || `Bed ${appState.patients.length + 1}`);
+      newPt.age = ageInput?.value || '';
+      newPt.sex = sexSelect?.value === 'F' ? 'F' : 'M';
+      appState.patients.unshift(newPt);
+      appState.activeId = newPt.id;
+      appState.uiState.showBedsModal = false;
+      appState.uiState.openSections = {};
+      appState.uiState.openNumericVitals = {};
+      appState.uiState.forceShowAbdGrid = false;
+      appState.aiState = { loading: false, error: null };
+      renderAll();
+      scrollToPane(0, false);
+      break;
+    }
+
+    case 'select-bed': {
+      const id = actionEl.dataset.bedId;
+      if (appState.patients.some((p) => p.id === id)) {
+        appState.activeId = id;
+        appState.uiState.showBedsModal = false;
+        appState.uiState.openSections = {};
+        appState.uiState.openNumericVitals = {};
+        appState.uiState.forceShowAbdGrid = false;
+        appState.aiState = { loading: false, error: null };
+        renderAll();
+      }
+      break;
+    }
+
+    case 'delete-bed': {
+      const id = actionEl.dataset.bedId;
+      const target = appState.patients.find((p) => p.id === id);
+      if (!target) return;
+
+      appState.undoSnapshot = {
+        type: 'beds',
+        patients: JSON.parse(JSON.stringify(appState.patients)),
+        activeId: appState.activeId
+      };
+
+      appState.patients = appState.patients.filter((p) => p.id !== id);
+      if (appState.patients.length === 0) {
+        const fresh = createDefaultPatient('Bed 1');
+        appState.patients = [fresh];
+        appState.activeId = fresh.id;
+      } else if (appState.activeId === id) {
+        appState.activeId = appState.patients[0].id;
+      }
+      renderAll();
+      showToast(`Discharged ${target.bedNo || 'patient'}`, true);
+      break;
+    }
+
+    case 'reset-patient': {
+      appState.undoSnapshot = {
+        type: 'beds',
+        patients: JSON.parse(JSON.stringify(appState.patients)),
+        activeId: appState.activeId
+      };
+      const fresh = createDefaultPatient(patient.bedNo || 'Bed 1');
+      fresh.id = patient.id;
+      const idx = appState.patients.findIndex((p) => p.id === patient.id);
+      if (idx !== -1) appState.patients[idx] = fresh;
+      appState.uiState.openSections = {};
+      appState.uiState.openNumericVitals = {};
+      appState.uiState.forceShowAbdGrid = false;
+      appState.aiState = { loading: false, error: null };
+      renderAll();
+      showToast(`Cleared ${fresh.bedNo}`, true);
+      break;
+    }
+
+    case 'undo-action': {
+      if (appState.undoSnapshot?.type === 'beds') {
+        appState.patients = appState.undoSnapshot.patients;
+        appState.activeId = appState.undoSnapshot.activeId;
+        appState.undoSnapshot = null;
+        dom.toastRoot.innerHTML = '';
+        renderAll();
+      }
+      break;
+    }
+
+    case 'set-sex': {
+      const sex = actionEl.dataset.sex === 'F' ? 'F' : 'M';
+      patient.sex = sex;
+      if (sex === 'M') patient.pregnancy = 'no';
+      renderAll();
+      break;
+    }
+
+    case 'set-pregnancy': {
+      patient.pregnancy = actionEl.dataset.val || 'no';
+      renderAll();
+      break;
+    }
+
+    case 'set-duration': {
+      const id = actionEl.dataset.id;
+      patient.duration = patient.duration === id ? '' : id;
+      renderAll();
+      break;
+    }
+
+    case 'set-vital-bucket': {
+      const vital = actionEl.dataset.vital;
+      const bucket = actionEl.dataset.bucket;
+      const target = patient.vitals[vital];
+      if (!target) return;
+      const currentNumBucket =
+        vital === 'bp'
+          ? classifyVitalNumber('bp', target.sbp, target.dbp)
+          : classifyVitalNumber(vital, target.value);
+      const effective = currentNumBucket || target.bucket;
+
+      // Clear exact numbers when tapping a bucket so user's tap takes precedence
+      if (vital === 'bp') {
+        target.sbp = '';
+        target.dbp = '';
+      } else {
+        target.value = '';
+      }
+      target.bucket = effective === bucket ? null : bucket;
+      renderAll();
+      break;
+    }
+
+    case 'toggle-vital-num': {
+      const vital = actionEl.dataset.vital;
+      appState.uiState.openNumericVitals[vital] = !appState.uiState.openNumericVitals[vital];
+      renderAll();
+      break;
+    }
+
+    case 'set-o2-mode': {
+      patient.vitals.spo2.o2Mode = actionEl.dataset.mode || 'ra';
+      renderAll();
+      break;
+    }
+
+    case 'toggle-section': {
+      const sec = actionEl.dataset.section;
+      appState.uiState.openSections[sec] = !appState.uiState.openSections[sec];
+      renderAll();
+      break;
+    }
+
+    case 'confirm-normal': {
+      const sec = actionEl.dataset.section;
+      if (sec === 'ecg') {
+        patient.ecg.rhythm = 'sinus';
+        patient.ecg.findings = [];
+        patient.ecg.confirmedNormal = true;
+      } else if (sec === 'general') {
+        patient.general.piccle = [];
+        patient.general.eyes = [];
+        patient.general.skin = [];
+        patient.general.confirmedNormal = true;
+      } else if (sec === 'respCvs') {
+        patient.respCvs.resp = [];
+        patient.respCvs.cvs = [];
+        patient.respCvs.confirmedNormal = true;
+      } else if (sec === 'neuro') {
+        patient.neuro.gcsE = 4;
+        patient.neuro.gcsV = 5;
+        patient.neuro.gcsM = 6;
+        patient.neuro.findings = [];
+        patient.neuro.confirmedNormal = true;
+      } else if (sec === 'abdomen') {
+        patient.abdomen.findings = [];
+        patient.abdomen.grid = [];
+        patient.abdomen.confirmedNormal = true;
+        appState.uiState.forceShowAbdGrid = false;
+      }
+      renderAll();
+      break;
+    }
+
+    case 'set-rhythm': {
+      const id = actionEl.dataset.id;
+      if (id === 'sinus') {
+        patient.ecg.rhythm = patient.ecg.rhythm === 'sinus' ? null : 'sinus';
+        patient.ecg.confirmedNormal = patient.ecg.rhythm === 'sinus';
+      } else {
+        patient.ecg.rhythm = patient.ecg.rhythm === id ? null : id;
+        patient.ecg.confirmedNormal = false;
+      }
+      renderAll();
+      break;
+    }
+
+    case 'toggle-eye': {
+      const id = actionEl.dataset.id;
+      if (actionEl.dataset.normal === '1') {
+        patient.general.eyes = [];
+        patient.general.confirmedNormal = true;
+      } else {
+        patient.general.confirmedNormal = false;
+        setNestedArrayToggle(patient, 'general.eyes', id);
+      }
+      renderAll();
+      break;
+    }
+
+    case 'toggle-resp': {
+      const id = actionEl.dataset.id;
+      if (actionEl.dataset.normal === '1') {
+        patient.respCvs.resp = [];
+        if ((patient.respCvs.cvs || []).length === 0) patient.respCvs.confirmedNormal = true;
+      } else {
+        patient.respCvs.confirmedNormal = false;
+        setNestedArrayToggle(patient, 'respCvs.resp', id);
+      }
+      renderAll();
+      break;
+    }
+
+    case 'toggle-cvs': {
+      const id = actionEl.dataset.id;
+      if (actionEl.dataset.normal === '1') {
+        patient.respCvs.cvs = [];
+        if ((patient.respCvs.resp || []).length === 0) patient.respCvs.confirmedNormal = true;
+      } else {
+        patient.respCvs.confirmedNormal = false;
+        setNestedArrayToggle(patient, 'respCvs.cvs', id);
+      }
+      renderAll();
+      break;
+    }
+
+    case 'set-gcs': {
+      const axis = actionEl.dataset.axis;
+      const val = Number(actionEl.dataset.val);
+      patient.neuro[axis] = val;
+      if (patient.neuro.gcsE === 4 && patient.neuro.gcsV === 5 && patient.neuro.gcsM === 6 && patient.neuro.findings.length === 0) {
+        patient.neuro.confirmedNormal = true;
+      } else {
+        patient.neuro.confirmedNormal = false;
+      }
+      renderAll();
+      break;
+    }
+
+    case 'toggle-neuro': {
+      const id = actionEl.dataset.id;
+      if (actionEl.dataset.normal === '1') {
+        patient.neuro.findings = [];
+        if (patient.neuro.gcsE === 4 && patient.neuro.gcsV === 5 && patient.neuro.gcsM === 6) {
+          patient.neuro.confirmedNormal = true;
+        }
+      } else {
+        patient.neuro.confirmedNormal = false;
+        setNestedArrayToggle(patient, 'neuro.findings', id);
+      }
+      renderAll();
+      break;
+    }
+
+    case 'toggle-abdomen': {
+      const id = actionEl.dataset.id;
+      if (actionEl.dataset.normal === '1') {
+        patient.abdomen.findings = [];
+        patient.abdomen.grid = [];
+        patient.abdomen.confirmedNormal = true;
+        appState.uiState.forceShowAbdGrid = false;
+      } else {
+        patient.abdomen.confirmedNormal = false;
+        setNestedArrayToggle(patient, 'abdomen.findings', id);
+      }
+      renderAll();
+      break;
+    }
+
+    case 'show-abd-grid': {
+      appState.uiState.forceShowAbdGrid = true;
+      renderAll();
+      break;
+    }
+
+    case 'toggle-multi': {
+      const path = actionEl.dataset.path;
+      const id = actionEl.dataset.id;
+      if (path.startsWith('general.')) patient.general.confirmedNormal = false;
+      if (path.startsWith('ecg.')) patient.ecg.confirmedNormal = false;
+      if (path.startsWith('abdomen.')) patient.abdomen.confirmedNormal = false;
+      setNestedArrayToggle(patient, path, id);
+      renderAll();
+      break;
+    }
+
+    case 'set-sort': {
+      appState.sortBy = actionEl.dataset.sort === 'likelihood' ? 'likelihood' : 'severity';
+      renderAll({ skipInputPaneRebuild: true });
+      break;
+    }
+
+    case 'open-disease': {
+      appState.uiState.openDiseaseId = actionEl.dataset.diseaseId;
+      renderAll({ skipInputPaneRebuild: true });
+      break;
+    }
+
+    case 'close-disease-modal': {
+      if (event.target.classList.contains('modal-backdrop') || actionEl.closest('.close-circle-btn')) {
+        appState.uiState.openDiseaseId = null;
+        renderAll({ skipInputPaneRebuild: true });
+      }
+      break;
+    }
+
+    case 'run-ai-consult': {
+      runGeminiConsult();
+      break;
+    }
+
+    case 'clear-ai': {
+      patient.aiConsult = null;
+      appState.aiState = { loading: false, error: null };
+      renderAll({ skipInputPaneRebuild: true });
+      break;
+    }
+
+    default:
+      break;
+  }
+}
+
+document.addEventListener('click', (event) => {
+  const actionEl = event.target.closest('[data-action]');
+  if (!actionEl) return;
+  if (actionEl.dataset.action === 'toggle-workup') return;
+  handleAction(actionEl, event);
+});
+
+document.addEventListener('change', (event) => {
+  const target = event.target;
+  const patient = getActivePatient();
+
+  if (target.dataset.action === 'set-cc') {
+    patient.chiefComplaint = target.value;
+    patient.symptoms = [];
+    renderAll();
+    return;
+  }
+
+  if (target.dataset.action === 'toggle-workup') {
+    const diseaseId = target.dataset.diseaseId;
+    const itemKey = target.dataset.itemKey;
+    if (!patient.checkedWorkups) patient.checkedWorkups = {};
+    const list = patient.checkedWorkups[diseaseId] || [];
+    if (target.checked) {
+      if (!list.includes(itemKey)) patient.checkedWorkups[diseaseId] = [...list, itemKey];
+    } else {
+      patient.checkedWorkups[diseaseId] = list.filter((k) => k !== itemKey);
+    }
+    renderAll({ skipInputPaneRebuild: true });
+  }
+});
+
+document.addEventListener('input', (event) => {
+  const target = event.target;
+  const patient = getActivePatient();
+
+  if (target.dataset.patientInput) {
+    const field = target.dataset.patientInput;
+    patient[field] = target.value;
+    renderAll({ skipInputPaneRebuild: true });
+    return;
+  }
+
+  if (target.dataset.vitalInput) {
+    const [vitalKey, prop] = target.dataset.vitalInput.split('.');
+    patient.vitals[vitalKey][prop] = target.value;
+    if (target.value !== '') {
+      patient.vitals[vitalKey].bucket = null;
+    }
+    renderAll({ skipInputPaneRebuild: true });
+    return;
+  }
+
+  if (target.dataset.abgInput) {
+    const field = target.dataset.abgInput;
+    patient.vbgAbg.values[field] = target.value;
+    renderAll({ skipInputPaneRebuild: true });
+  }
+});
+
+// Sync horizontal scroll-snap swipe position with tab indicator
+let scrollRaf = null;
+dom.track.addEventListener('scroll', () => {
+  if (scrollRaf) cancelAnimationFrame(scrollRaf);
+  scrollRaf = requestAnimationFrame(() => {
+    const width = dom.track.clientWidth || 1;
+    const nextPane = dom.track.scrollLeft >= width * 0.5 ? 1 : 0;
+    if (nextPane !== appState.activePane) {
+      appState.activePane = nextPane;
+      const patient = getActivePatient();
+      const evalResult = evaluateDifferentials(patient, appState.sortBy);
+      dom.header.innerHTML = renderTopHeader({
+        patient,
+        patients: appState.patients,
+        counts: evalResult.counts,
+        phys: evalResult.phys,
+        activePane: appState.activePane
+      });
+    }
+  });
+});
+
+// Register offline PWA service worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
+
+loadStore();
+renderAll();

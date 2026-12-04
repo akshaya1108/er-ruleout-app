@@ -1,0 +1,10 @@
+{
+  "name": "er-ruleout-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Adult ER Rapid Rule-Out & Differential Diagnosis PWA with Hybrid Clinical Scoring and Gemini Consult",
+  "dependencies": {
+    "@google/genai": "^3.2.0"
+  }
+}

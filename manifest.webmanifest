@@ -1,0 +1,18 @@
+{
+  "name": "ER Rule-Out — Rapid Adult DDx",
+  "short_name": "ER Rule-Out",
+  "description": "Fast two-pane adult emergency medicine differential diagnosis and critical rule-out clinical reference.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F7FB",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/assets/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
