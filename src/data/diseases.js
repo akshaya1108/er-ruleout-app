@@ -568,7 +568,6 @@ export const DISEASES = [
     requiresPregnancy: true,
     basePrior: 14,
     signals: [
-      { tag: 'demo:preg_possible', weight: 24, label: 'Chance of pregnancy / Pregnant', redFlag: true },
       { tag: 'sym:abd_missed_menses', weight: 22, label: 'Missed period (amenorrhea)' },
       { tag: 'pv:pv_bleeding', weight: 18, label: 'PV bleeding' },
       { tag: 'sym:syn_bleed', weight: 16, label: 'Heavy PV/PR bleeding' },
@@ -603,11 +602,9 @@ export const DISEASES = [
     basePrior: 6,
     signals: [
       { tag: 'sym:abd_scrotal_groin', weight: 42, label: 'Acute scrotal / groin pain', redFlag: true },
-      { tag: 'demo:male', weight: 12, label: 'Male patient' },
       { tag: 'demo:young', weight: 14, label: 'Young male' },
       { tag: 'sym:abd_sudden_severe', weight: 14, label: 'Sudden severe onset' },
-      { tags: ['grid:rif', 'grid:lif', 'grid:hypogastric'], weight: 10, label: 'Referred lower abdominal pain' },
-      { tag: 'demo:female', weight: -45, label: 'Female excludes testicular torsion' }
+      { tags: ['grid:rif', 'grid:lif', 'grid:hypogastric'], weight: 10, label: 'Referred lower abdominal pain' }
     ],
     summary: 'Twisting of spermatic cord causing testicular ischemia; frequently presents as sudden lower abdominal pain and vomiting in young males.',
     stabilization: 'NPO + IMMEDIATE Urology surgical detorsion (salvage rate drops steeply after 6 hours!). Do NOT delay OR for ultrasound if clinical exam is classic!',
@@ -1409,18 +1406,16 @@ export const DISEASES = [
     requiresMale: true,
     basePrior: 10,
     signals: [
-      { tag: 'demo:male', weight: 12, label: 'Male patient' },
       { tag: 'pr:pr_prostate_tender', weight: 34, label: 'Tender boggy prostate on PR', redFlag: true },
       { tag: 'sym:dys_perineal', weight: 24, label: 'Perineal / deep pelvic pain' },
       { tag: 'sym:dys_discharge', weight: 18, label: 'Urethral discharge' },
       { tag: 'sym:dys_burning', weight: 16, label: 'Burning micturition' },
-      { tag: 'temp:any_fever', weight: 14, label: 'Fever' },
-      { tag: 'demo:female', weight: -40, label: 'Female excludes prostatitis' }
+      { tag: 'temp:any_fever', weight: 14, label: 'Fever' }
     ],
     summary: 'Acute prostate infection (or STI urethritis if afebrile urethral discharge) in males presenting with dysuria, perineal pain, and fever.',
     stabilization: 'Gentle PR exam only (NEVER vigorous prostate massage — risks bacteremia!); IV Ceftriaxone/Ciprofloxacin if febrile; treat urethritis with Ceftriaxone IM + Doxycycline.',
     commonFindings: [
-      { label: 'Male with fever + dysuria + perineal pain + exquisitely tender warm prostate on PR', matchTags: ['demo:male', 'sym:dys_perineal', 'pr:pr_prostate_tender'] }
+      { label: 'Male with fever + dysuria + perineal pain + exquisitely tender warm prostate on PR', matchTags: ['sym:dys_burning', 'sym:dys_perineal', 'pr:pr_prostate_tender'] }
     ],
     redFlags: ['Avoid aggressive Foley catheterization if prostatitis with retention (urology suprapubic catheter preferred if severe)'],
     tests: {
@@ -2224,7 +2219,6 @@ export const DISEASES = [
     basePrior: 10,
     signals: [
       { tag: 'demo:pregnant', weight: 28, label: 'Pregnant patient', redFlag: true },
-      { tag: 'demo:preg_possible', weight: 14, label: 'Possible pregnancy / postpartum' },
       { tag: 'bp:sev_hyper', weight: 28, label: 'BP ≥ 160 / 110 mmHg', redFlag: true },
       { tag: 'bp:any_hyper', weight: 18, label: 'Hypertension in pregnancy' },
       { tag: 'sym:ha_blurred_vision', weight: 18, label: 'Visual disturbances / scotoma', redFlag: true },
@@ -2255,9 +2249,8 @@ export const DISEASES = [
     basePrior: 10,
     signals: [
       { tag: 'demo:pregnant', weight: 30, label: 'Pregnant / postpartum patient', redFlag: true },
-      { tag: 'demo:preg_possible', weight: 14, label: 'Possible pregnancy / postpartum' },
       { tag: 'cns:cns_seizure', weight: 32, label: 'Eclamptic seizure!', redFlag: true },
-      { tag: 'sym:nd_seizure', weight: 28, label: 'New seizure activity', redFlag: true },
+      { tags: ['sym:nd_seizure_prior', 'sym:ams_seizure', 'sym:syn_convulsions'], weight: 28, label: 'New seizure activity', redFlag: true },
       { tag: 'bp:sev_hyper', weight: 24, label: 'Severe HTN', redFlag: true },
       { tag: 'bp:any_hyper', weight: 16, label: 'Hypertension in pregnancy' },
       { tag: 'sym:ha_blurred_vision', weight: 14, label: 'Preceding scotoma / headache' },
@@ -2286,7 +2279,7 @@ export const DISEASES = [
       { tag: 'sym:ha_worse_lying', weight: 28, label: 'Worse lying flat / coughing / Valsalva', redFlag: true },
       { tag: 'sym:ha_morning', weight: 26, label: 'Waking from sleep / morning headache', redFlag: true },
       { tags: ['sym:ha_projectile_vomit', 'sym:vom_projectile'], weight: 20, label: 'Projectile vomiting' },
-      { tags: ['sym:ha_focal_deficit', 'cns:cns_hemiparesis', 'cns:cns_aphasia'], weight: 22, label: 'Progressive focal deficit' },
+      { tags: ['sym:nd_limb_weakness', 'sym:nd_aphasia', 'sym:nd_dysarthria', 'cns:cns_hemiparesis', 'cns:cns_aphasia'], weight: 22, label: 'Progressive focal deficit' },
       { tag: 'cns:cns_seizure', weight: 18, label: 'New adult-onset seizure' },
       { tag: 'hx:hx_malignancy', weight: 20, label: 'Known malignancy (brain mets risk)' },
       { tag: 'hx:hx_immuno', weight: 14, label: 'Immunocompromised (abscess/toxoplasmosis)' }

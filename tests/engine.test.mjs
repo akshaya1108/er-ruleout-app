@@ -317,6 +317,26 @@ test('Bed dropdown covers Bed 1 to 18 and disables already-used beds', () => {
   assert.match(p3SelfHtml, /<option value="Bed 3" selected>Bed 3<\/option>/);
 });
 
+test('Gated diseases do not get redundant sex/pregnancy boosts or spurious cross-triggers', () => {
+  // Male + abdominal pain + absent bowel sounds + LIF ranks GI perforation/obstruction ahead of torsion
+  const pt = createDefaultPatient('Bed 17');
+  pt.sex = 'M';
+  pt.chiefComplaint = 'abd_pain';
+  pt.abdomen.findings = ['abd_bs_absent'];
+  pt.abdomen.grid = ['lif'];
+  const res = evaluateDifferentials(pt, 'likelihood');
+  assert.notEqual(res.results[0].id, 'testicular_torsion');
+  assert.ok(['perforated_viscus', 'bowel_obstruction'].includes(res.results[0].id));
+
+  // Female with pregnancy = yes and rash (zero abdominal/bleeding/shock signals) does not cross-trigger Ectopic Pregnancy
+  const femRash = createDefaultPatient('Bed 18');
+  femRash.sex = 'F';
+  femRash.pregnancy = 'yes';
+  femRash.chiefComplaint = 'rash';
+  const rashRes = evaluateDifferentials(femRash, 'likelihood');
+  assert.equal(rashRes.results.some((r) => r.id === 'ectopic_pregnancy'), false);
+});
+
 test('Every symptom and exam option in clinical-options.js maps (directly or via alias) to at least one disease rule', () => {
   const referencedTags = new Set();
   for (const d of DISEASES) {

@@ -19,21 +19,6 @@ export function renderDDPane({ patient, evalResult, sortBy, aiState, uiState }) 
     <div class="pane-scroll">
       <!-- Top Control & Summary Bar -->
       <section class="dd-summary-bar card">
-        <div class="dd-counts-row">
-          <div class="dd-count-chip is-crit">
-            <strong>${counts.critical}</strong>
-            <span>Critical</span>
-          </div>
-          <div class="dd-count-chip is-urg">
-            <strong>${counts.urgent}</strong>
-            <span>Urgent</span>
-          </div>
-          <div class="dd-count-chip is-high">
-            <strong>${counts.high}</strong>
-            <span>High Match</span>
-          </div>
-        </div>
-
         <div class="dd-toolbar">
           <div class="sort-seg" role="group" aria-label="Sort differentials">
             <button type="button" class="sort-btn ${sortBy === 'severity' ? 'is-active' : ''}" data-action="set-sort" data-sort="severity">
