@@ -753,6 +753,7 @@ export const DISEASES = [
       { tags: ['sym:gib_hematemesis', 'po:po_hematemesis'], weight: 32, label: 'Hematemesis / coffee-ground', redFlag: true },
       { tags: ['sym:gib_melena', 'pr:pr_melena'], weight: 26, label: 'Melena', redFlag: true },
       { tag: 'sym:syn_melena_bleed', weight: 24, label: 'Syncope + GI bleed' },
+      { tag: 'sym:gib_dizzy', weight: 14, label: 'Dizziness / orthostasis' },
       { tag: 'hx:hx_cld', weight: 22, label: 'Cirrhosis / varices risk', redFlag: true },
       { tag: 'sym:gib_cirrhosis', weight: 22, label: 'Known varices / liver disease' },
       { tag: 'sym:gib_nsaid', weight: 14, label: 'NSAID / steroid exposure' },
@@ -788,7 +789,8 @@ export const DISEASES = [
       { tag: 'hx:hx_anticoag', weight: 14, label: 'Anticoagulant use' },
       { tag: 'demo:elderly', weight: 10, label: 'Elderly (diverticular/angiodysplasia)' },
       { tag: 'bp:any_hypo', weight: 14, label: 'Hemodynamic instability' },
-      { tag: 'abg:abg_low_hb', weight: 14, label: 'Low Hb' }
+      { tag: 'abg:abg_low_hb', weight: 14, label: 'Low Hb' },
+      { tag: 'sym:gib_dizzy', weight: 12, label: 'Dizziness / orthostasis' }
     ],
     summary: 'Colonic or anorectal bleeding; note that brisk upper GI bleeding can also present with bright red blood per rectum.',
     stabilization: 'IV access, fluid resuscitation, crossmatch, reverse coagulopathy if unstable; remember 10–15% of massive hematochezia originates from an Upper GI source!',
@@ -903,7 +905,8 @@ export const DISEASES = [
       { tag: 'hx:hx_ckd', weight: 16, label: 'CKD / uremia' },
       { tag: 'pic:pic_icterus', weight: 14, label: 'Icterus' },
       { tag: 'cns:cns_seizure', weight: 14, label: 'Hyponatremic seizure' },
-      { tag: 'gcs:altered', weight: 12, label: 'Altered mental status' }
+      { tag: 'gcs:altered', weight: 12, label: 'Altered mental status' },
+      { tag: 'sym:ams_gradual', weight: 14, label: 'Gradual / progressive AMS' }
     ],
     summary: 'Metabolic encephalopathies (severe hyponatremia, hepatic encephalopathy, or uremia) causing confusion, asterixis, seizures, or cerebral edema.',
     stabilization: 'If seizing or coma with Na⁺ <120: 3% hypertonic saline 100 mL bolus (cap correction ≤6–8 mEq/24h to prevent ODS); if hepatic encephalopathy: lactulose + rifaximin + rule out SBP/GI bleed.',
@@ -1065,29 +1068,30 @@ export const DISEASES = [
   },
   {
     id: 'viral_tropical_febrile',
-    name: 'Acute Febrile Illness (Dengue / Malaria / Viral Sepsis)',
+    name: 'Acute Tropical Febrile Illness (Dengue / Malaria / Scrub Typhus / Leptospirosis)',
     severity: 'URGENT',
-    chiefComplaints: ['fever', 'headache'],
+    chiefComplaints: ['fever', 'headache', 'rash_anaphylaxis'],
     crossCutting: false,
-    basePrior: 15,
+    basePrior: 16,
     signals: [
       { tag: 'sym:fev_myalgia_retro', weight: 26, label: 'Severe myalgia / retro-orbital pain' },
+      { tags: ['sym:fev_eschar_conjunctiva', 'sym:ra_eschar_febrile'], weight: 26, label: 'Eschar / conjunctival suffusion / calf pain', redFlag: true },
       { tag: 'temp:any_fever', weight: 16, label: 'High fever' },
       { tag: 'sym:fev_rigors', weight: 14, label: 'Rigors / chills' },
-      { tag: 'pic:pic_icterus', weight: 12, label: 'Icterus (malaria / leptospirosis)' },
+      { tag: 'pic:pic_icterus', weight: 14, label: 'Icterus (malaria / leptospirosis)' },
       { tag: 'skin:gen_petechiae', weight: 14, label: 'Petechiae / capillary leak' },
       { tag: 'bp:any_hypo', weight: 12, label: 'Dengue shock / warning signs' }
     ],
-    summary: 'Common acute tropical/viral febrile illnesses; screen carefully for Dengue warning signs (plasma leakage, shock, bleeding) and severe Malaria (cerebral/jaundice/AKI).',
-    stabilization: 'Careful IV fluid titration if Dengue shock (avoid overload in plasma leak phase); IV Artesunate immediately if severe falciparum malaria suspected.',
+    summary: 'Classic Indian monsoon/tropical acute febrile quartet (Dengue, Malaria, Scrub Typhus, Leptospirosis); screen for plasma leak/shock, severe falciparum malaria, ARDS, and Weil syndrome.',
+    stabilization: 'Careful IV crystalloid titration in Dengue shock (avoid fluid overload); IV Artesunate for severe malaria; early Doxycycline + Ceftriaxone if Scrub Typhus / Leptospirosis suspected.',
     commonFindings: [
-      { label: 'High fever, severe body ache, retro-orbital headache, flushing/petechiae', matchTags: ['temp:any_fever', 'sym:fev_myalgia_retro'] },
-      { label: 'Jaundice + rigors + hepatosplenomegaly (Malaria)', matchTags: ['pic:pic_icterus', 'sym:fev_rigors'] }
+      { label: 'High fever, severe myalgia, retro-orbital pain, flushing/petechiae (Dengue)', matchTags: ['temp:any_fever', 'sym:fev_myalgia_retro'] },
+      { label: 'Eschar (groin/axilla/beltline), conjunctival suffusion, calf tenderness, jaundice (Scrub/Lepto/Malaria)', matchTags: ['sym:fev_eschar_conjunctiva', 'pic:pic_icterus', 'sym:fev_rigors'] }
     ],
-    redFlags: ['Dengue warning signs: persistent vomiting, severe abdominal pain, mucosal bleed, rising HCT + falling platelets', 'Cerebral malaria (altered GCS + fever + jaundice)'],
+    redFlags: ['Dengue warning signs: persistent vomiting, RUQ/abd pain, mucosal bleed, rising HCT + falling platelets', 'Cerebral malaria (altered GCS + fever + jaundice)', 'Weil syndrome (jaundice + AKI + pulmonary hemorrhage)'],
     tests: {
-      physical: ['Check tourniquet sign, petechiae, hepatosplenomegaly, pleural effusion / ascites (capillary leak)'],
-      ancillary: ['CBC (platelets/hematocrit), NS1 Antigen / Dengue IgM, Rapid Malaria Antigen + Peripheral Smear', 'LFT, RFT, VBG/Lactate']
+      physical: ['Search axillae/groin/skin folds for eschar, check tourniquet test, conjunctival suffusion, calf tenderness, hepatosplenomegaly'],
+      ancillary: ['CBC (platelets/HCT), Dengue NS1/IgM, Malaria RDT + Smear', 'Scrub Typhus IgM, Leptospira IgM (if >4–5d), LFT, RFT, VBG/Lactate, CXR']
     }
   },
   {
@@ -1130,7 +1134,7 @@ export const DISEASES = [
       { tag: 'cns:cns_hemiparesis', weight: 32, label: 'Hemiparesis / facial droop', redFlag: true },
       { tag: 'cns:cns_aphasia', weight: 26, label: 'Aphasia / dysarthria', redFlag: true },
       { tag: 'sym:nd_face_arm_speech', weight: 26, label: 'FAST signs positive' },
-      { tag: 'sym:nd_sudden', weight: 20, label: 'Sudden onset (<4.5h window)' },
+      { tags: ['sym:nd_sudden', 'sym:ams_sudden'], weight: 20, label: 'Sudden onset' },
       { tag: 'sym:nd_vertigo_diplopia', weight: 16, label: 'Posterior circulation signs' },
       { tag: 'cns:cns_ataxia', weight: 16, label: 'Ataxia / cerebellar signs' },
       { tag: 'rhythm:afib', weight: 18, label: 'Atrial fibrillation (cardioembolic)' },
@@ -1154,7 +1158,7 @@ export const DISEASES = [
     id: 'ich_sdh',
     name: 'Intracerebral / Subdural / Epidural Hemorrhage',
     severity: 'CRITICAL',
-    chiefComplaints: ['neuro_deficit', 'headache', 'ams', 'trauma'],
+    chiefComplaints: ['neuro_deficit', 'headache', 'ams', 'trauma', 'vomiting_diarrhea'],
     crossCutting: true,
     basePrior: 15,
     signals: [
@@ -1164,7 +1168,8 @@ export const DISEASES = [
       { tags: ['hx:hx_trauma', 'sym:tr_head_loc', 'sym:ha_trauma'], weight: 22, label: 'Head trauma / lucid interval' },
       { tag: 'bp:sev_hyper', weight: 20, label: 'Severe hypertension (Cushing / ICH)' },
       { tag: 'cns:cns_hemiparesis', weight: 20, label: 'Focal deficit' },
-      { tag: 'sym:nd_severe_headache', weight: 20, label: 'Severe headache + vomiting' },
+      { tags: ['sym:nd_severe_headache', 'sym:ams_headache_vomit', 'sym:vd_early_morning'], weight: 20, label: 'Severe headache / projectile vomiting' },
+      { tag: 'sym:ams_sudden', weight: 14, label: 'Sudden neurological collapse' },
       { tag: 'gcs:severe', weight: 18, label: 'GCS ≤ 8' },
       { tag: 'hr:any_brady', weight: 12, label: 'Cushing bradycardia' }
     ],
@@ -1263,11 +1268,12 @@ export const DISEASES = [
     id: 'cauda_equina_cord',
     name: 'Cauda Equina / Acute Spinal Cord Compression',
     severity: 'CRITICAL',
-    chiefComplaints: ['flank_back_pain', 'neuro_deficit'],
+    chiefComplaints: ['flank_back_pain', 'neuro_deficit', 'trauma'],
     crossCutting: false,
     basePrior: 8,
     signals: [
       { tags: ['sym:fb_saddle_bowel', 'sym:nd_back_pain_saddle'], weight: 40, label: 'Saddle anesthesia / urinary retention', redFlag: true },
+      { tag: 'sym:tr_neck_spine', weight: 26, label: 'Midline neck / spine trauma pain', redFlag: true },
       { tag: 'cns:cns_paraplegia', weight: 32, label: 'B/L leg weakness / sensory level', redFlag: true },
       { tag: 'pr:pr_lax_tone', weight: 28, label: 'Lax anal sphincter tone', redFlag: true },
       { tag: 'hx:hx_malignancy', weight: 14, label: 'Malignancy (metastatic cord)' }
@@ -1347,7 +1353,8 @@ export const DISEASES = [
       { tag: 'hr:sev_tachy', weight: 20, label: 'HR > 130 bpm' },
       { tag: 'ecg:ecg_long_qt', weight: 20, label: 'Prolonged QTc (Torsades risk)' },
       { tag: 'bp:any_hypo', weight: 16, label: 'Unstable arrhythmia' },
-      { tag: 'sym:syn_no_prodrome', weight: 18, label: 'Sudden syncope without prodrome' },
+      { tags: ['sym:syn_no_prodrome', 'sym:palp_dizzy_syncope'], weight: 18, label: 'Syncope / presyncope' },
+      { tag: 'sym:syn_palpitations', weight: 18, label: 'Preceding palpitations' },
       { tag: 'hx:hx_cad', weight: 16, label: 'Prior MI / structural heart disease' },
       { tag: 'hx:hx_hf', weight: 12, label: 'Heart failure' }
     ],
@@ -1374,6 +1381,8 @@ export const DISEASES = [
       { tag: 'rhythm:afib', weight: 30, label: 'AFib / Flutter' },
       { tag: 'sym:palp_sudden_regular', weight: 22, label: 'Sudden regular rapid pounding' },
       { tag: 'sym:palp_irregular', weight: 20, label: 'Irregular palpitations' },
+      { tag: 'sym:syn_palpitations', weight: 18, label: 'Syncope + palpitations' },
+      { tag: 'sym:palp_dizzy_syncope', weight: 16, label: 'Dizziness / near-syncope' },
       { tag: 'hr:tachy', weight: 14, label: 'Tachycardia' },
       { tag: 'hr:sev_tachy', weight: 18, label: 'HR > 130' },
       { tag: 'sym:palp_weight_tremor', weight: 10, label: 'Thyrotoxic trigger clue' }
@@ -1551,55 +1560,6 @@ export const DISEASES = [
     }
   },
   {
-    id: 'acute_diverticulitis',
-    name: 'Acute Diverticulitis',
-    severity: 'URGENT',
-    chiefComplaints: ['abd_pain', 'fever'],
-    crossCutting: false,
-    basePrior: 10,
-    signals: [
-      { tag: 'grid:lif', weight: 30, label: 'LIF localization', redFlag: true },
-      { tag: 'demo:elderly', weight: 12, label: 'Older adult' },
-      { tag: 'temp:any_fever', weight: 12, label: 'Fever' },
-      { tag: 'abd:abd_tenderness', weight: 10, label: 'LIF tenderness' },
-      { tag: 'abd:abd_guarding', weight: 12, label: 'Localized guarding' }
-    ],
-    summary: 'Inflammation/micro-perforation of colonic diverticula, typically causing left lower quadrant pain and fever in middle-aged/older adults.',
-    stabilization: 'NPO/clear liquids, IV fluids, antibiotics if complicated/systemic; urgent surgical review if diffuse peritonism or abscess/perforation.',
-    commonFindings: [
-      { label: 'LIF pain + tenderness + fever + altered bowel habits in adults >50', matchTags: ['grid:lif', 'temp:any_fever', 'demo:elderly'] }
-    ],
-    redFlags: ['Diffuse rigidity/shock = Hinchey III/IV perforated diverticulitis', 'Always rule out ovarian torsion/ectopic in females & AAA in elderly'],
-    tests: {
-      physical: ['Examine LIF tenderness/mass, check for generalized peritonism'],
-      ancillary: ['CT Abdomen/Pelvis with contrast', 'CBC, CRP, Urinalysis, Urine β-hCG if applicable']
-    }
-  },
-  {
-    id: 'gca_temporal_arteritis',
-    name: 'Giant Cell (Temporal) Arteritis',
-    severity: 'URGENT',
-    chiefComplaints: ['headache'],
-    crossCutting: false,
-    basePrior: 7,
-    signals: [
-      { tag: 'sym:ha_jaw_claudication', weight: 36, label: 'Scalp tenderness / jaw claudication', redFlag: true },
-      { tag: 'demo:elderly', weight: 16, label: 'Age > 50 / elderly' },
-      { tag: 'sym:ha_visual_halos', weight: 14, label: 'Visual symptoms' },
-      { tag: 'temp:any_fever', weight: 8, label: 'Low-grade fever' }
-    ],
-    summary: 'Medium/large-vessel vasculitis in adults >50 causing temporal headache, jaw claudication, and risk of sudden permanent blindness.',
-    stabilization: 'If visual symptoms or strong suspicion: start IV Methylprednisolone / high-dose oral Prednisolone IMMEDIATELY before biopsy to save vision!',
-    commonFindings: [
-      { label: 'New headache in age >50 + jaw claudication + temporal artery tenderness + visual blurring', matchTags: ['demo:elderly', 'sym:ha_jaw_claudication'] }
-    ],
-    redFlags: ['Transient monocular vision loss (amaurosis fugax) heralds permanent ischemic optic neuropathy'],
-    tests: {
-      physical: ['Palpate temporal arteries for tenderness/reduced pulse, check visual acuity & fields'],
-      ancillary: ['ESR & CRP STAT', 'Temporal artery ultrasound / biopsy (never delay steroids if vision threatened!)']
-    }
-  },
-  {
     id: 'bells_palsy',
     name: "Bell's Palsy (LMN Facial Nerve Palsy)",
     severity: 'STANDARD',
@@ -1671,30 +1631,6 @@ export const DISEASES = [
     }
   },
   {
-    id: 'sjs_ten_drug_reaction',
-    name: 'Stevens-Johnson Syndrome (SJS) / Severe Drug Reaction',
-    severity: 'CRITICAL',
-    chiefComplaints: ['rash_anaphylaxis'],
-    crossCutting: false,
-    basePrior: 10,
-    signals: [
-      { tag: 'sym:ra_mucosal_blister', weight: 38, label: 'Painful blisters + oral/eye ulcers', redFlag: true },
-      { tag: 'po:po_burns_ulcer', weight: 22, label: 'Oral mucosal ulcers / sloughing' },
-      { tag: 'eye:eye_red_pain', weight: 14, label: 'Ocular mucosal involvement' },
-      { tag: 'temp:any_fever', weight: 12, label: 'Fever prodrome' }
-    ],
-    summary: 'Severe mucocutaneous drug hypersensitivity (anticonvulsants, sulfonamides, allopurinol, NSAIDs) causing epidermal detachment.',
-    stabilization: 'STOP offending drug immediately! Burn-unit style fluid/wound care, urgent ophthalmology consult for eye involvement, monitor airway.',
-    commonFindings: [
-      { label: 'Fever + painful dusky/blistering skin + hemorrhagic crusting of ≥2 mucosal sites (mouth, eyes, genitalia)', matchTags: ['sym:ra_mucosal_blister', 'po:po_burns_ulcer'] }
-    ],
-    redFlags: ['Nikolsky sign positive (epidermis shears with gentle lateral pressure)', 'Early ocular inflammation causes permanent corneal scarring'],
-    tests: {
-      physical: ['Check Nikolsky sign, quantify % BSA detachment, inspect mouth/eyes/genitalia'],
-      ancillary: ['Electrolytes, RFT, LFT, CBC, Blood cultures (secondary sepsis risk)', 'Urgent Dermatology & Ophthalmology consult']
-    }
-  },
-  {
     id: 'mechanical_back_pain',
     name: 'Acute Mechanical Low Back Strain',
     severity: 'STANDARD',
@@ -1717,6 +1653,330 @@ export const DISEASES = [
     tests: {
       physical: ['Check bilateral leg power, reflexes, straight-leg raise, femoral pulses, CVA punch'],
       ancillary: ['No X-ray/MRI needed in uncomplicated acute mechanical back pain <6 weeks without red flags']
+    }
+  },
+
+  // ======================== HIGH-VOLUME INDIAN ER HORSES ========================
+  {
+    id: 'acute_hepatitis_alf',
+    name: 'Acute Viral / Toxic Hepatitis & Acute Liver Failure (ALF)',
+    severity: 'URGENT',
+    chiefComplaints: ['fever', 'abd_pain', 'vomiting_diarrhea', 'ams'],
+    crossCutting: true,
+    basePrior: 14,
+    signals: [
+      { tag: 'pic:pic_icterus', weight: 26, label: 'Icterus (jaundice)', redFlag: true },
+      { tags: ['sym:abd_jaundice_dark_urine', 'sym:fev_jaundice_ruq'], weight: 26, label: 'Jaundice / dark urine / anorexia' },
+      { tag: 'grid:rhc', weight: 16, label: 'RUQ / tender hepatomegaly' },
+      { tag: 'gcs:altered', weight: 20, label: 'Hepatic encephalopathy (ALF!)', redFlag: true },
+      { tag: 'hgt:any_hypo', weight: 18, label: 'Hypoglycemia (ALF sign)', redFlag: true },
+      { tag: 'hx:hx_etoh_toxin', weight: 12, label: 'Alcohol / paracetamol / herbal hepatotoxin' },
+      { tag: 'temp:any_fever', weight: 8, label: 'Prodromal fever' }
+    ],
+    summary: 'Acute hepatocellular necrosis (Hep A/E/B, paracetamol, alcohol, or herbal toxins); transitions into life-threatening Acute Liver Failure if coagulopathy + encephalopathy develop.',
+    stabilization: 'Check STAT HGT (treat hypoglycemia with IV dextrose!), IV N-Acetylcysteine (NAC) if paracetamol toxicity or ALF, Vitamin K if INR prolonged, lactulose + airway guard if Grade III/IV encephalopathy.',
+    commonFindings: [
+      { label: 'Jaundice, dark tea-colored urine, anorexia, nausea/vomiting, tender RUQ hepatomegaly', matchTags: ['pic:pic_icterus', 'sym:abd_jaundice_dark_urine', 'grid:rhc'] },
+      { label: 'Asterixis / confusion + hypoglycemia + prolonged INR = Acute Liver Failure!', matchTags: ['gcs:altered', 'hgt:any_hypo'] }
+    ],
+    redFlags: ['Any altered sensorium / asterixis / INR ≥1.5 / hypoglycemia = Acute Liver Failure (ICU/liver-unit alert!)', 'Pregnant female + Hep E = fulminant hepatic failure risk'],
+    tests: {
+      physical: ['Check scleral icterus, asterixis/flapping tremor, tender liver span, ascites, pregnancy status'],
+      ancillary: ['STAT HGT + LFT (AST/ALT often >1000 in viral/toxin) + PT/INR', 'Viral panel (Anti-HAV IgM, Anti-HEV IgM, HBsAg, Anti-HCV)', 'Paracetamol level if ingestion, RFT, VBG/Lactate, Ammonia']
+    }
+  },
+  {
+    id: 'liver_abscess',
+    name: 'Amoebic / Pyogenic Liver Abscess',
+    severity: 'URGENT',
+    chiefComplaints: ['fever', 'abd_pain'],
+    crossCutting: false,
+    basePrior: 13,
+    signals: [
+      { tag: 'grid:rhc', weight: 26, label: 'RHC / RUQ pain & tenderness', redFlag: true },
+      { tag: 'temp:any_fever', weight: 18, label: 'High swinging fever' },
+      { tag: 'sym:fev_rigors', weight: 14, label: 'Chills / rigors' },
+      { tag: 'hx:hx_etoh_toxin', weight: 16, label: 'Alcohol history (amoebic risk)' },
+      { tag: 'resp:resp_dec_right', weight: 14, label: 'Right basal pleural effusion / dec air entry' },
+      { tag: 'abd:abd_murphy', weight: 10, label: 'RUQ intercostal punch tenderness' }
+    ],
+    summary: 'Very common hepatic abscess in Indian ERs (Entamoeba histolytica or pyogenic); risks rupture into peritoneum, pleura, or pericardium (left lobe).',
+    stabilization: 'IV Metronidazole (750 mg TID) + Ceftriaxone if pyogenic/septic; urgent ultrasound-guided pigtail drainage if >5–10 cm, left-lobe (pericardial rupture risk), or impending rupture.',
+    commonFindings: [
+      { label: 'High fever with rigors + localized RHC/intercostal tenderness + right basal creps/effusion', matchTags: ['temp:any_fever', 'grid:rhc', 'resp:resp_dec_right'] }
+    ],
+    redFlags: ['Sudden generalized peritonism or shock = intraperitoneal rupture', 'Left-lobe abscess + chest pain/Muffled sounds = pericardial rupture!'],
+    tests: {
+      physical: ['Test right lower intercostal tenderness & liver span, auscultate right lung base'],
+      ancillary: ['Bedside Liver Ultrasound / CECT Abdomen', 'CBC, LFT (raised ALP), PT/INR, Blood cultures']
+    }
+  },
+  {
+    id: 'sbp_cirrhosis',
+    name: 'Spontaneous Bacterial Peritonitis (SBP) / Decompensated CLD',
+    severity: 'CRITICAL',
+    chiefComplaints: ['abd_pain', 'fever', 'ams'],
+    crossCutting: true,
+    basePrior: 12,
+    signals: [
+      { tag: 'hx:hx_cld', weight: 28, label: 'Known CLD / cirrhosis', redFlag: true },
+      { tag: 'abd:abd_distension', weight: 24, label: 'Ascites / shifting dullness' },
+      { tag: 'temp:any_fever', weight: 16, label: 'Fever (or subtle hypothermia)' },
+      { tag: 'abd:abd_tenderness', weight: 14, label: 'Diffuse abdominal tenderness' },
+      { tag: 'pic:pic_icterus', weight: 12, label: 'Icterus' },
+      { tag: 'pic:pic_edema', weight: 10, label: 'Pedal edema' },
+      { tag: 'gcs:altered', weight: 14, label: 'Hepatic encephalopathy trigger' }
+    ],
+    summary: 'Ascitic fluid infection in cirrhotic patients; frequently presents subtly with worsening encephalopathy, AKI, or mild abdominal pain rather than classic peritonitis.',
+    stabilization: 'Diagnostic paracentesis IMMEDIATELY before antibiotics! Start IV Cefotaxime 2 g (or Ceftriaxone) + IV Albumin (1.5 g/kg day 1) to prevent hepatorenal syndrome.',
+    commonFindings: [
+      { label: 'Cirrhosis/ascites + new fever, abdominal pain, worsening encephalopathy, or AKI', matchTags: ['hx:hx_cld', 'abd:abd_distension', 'gcs:altered'] }
+    ],
+    redFlags: ['Wait-and-watch kills in cirrhosis: tap ANY decompensated cirrhotic admitted with ascites!', 'Polymicrobial ascitic tap = secondary peritonitis (perforated viscus — needs CT & surgery)'],
+    tests: {
+      physical: ['Check shifting dullness, asterixis, jaundice, PR for occult melena'],
+      ancillary: ['Diagnostic Ascitic Tap (PMN ≥250 cells/mm³, culture in blood-culture bottles, protein/LDH/glucose)', 'CBC, RFT, LFT, INR, Blood cultures, Lactate']
+    }
+  },
+  {
+    id: 'op_poisoning',
+    name: 'Organophosphate (OP) / Carbamate Pesticide Poisoning',
+    severity: 'CRITICAL',
+    chiefComplaints: ['ams', 'sob', 'vomiting_diarrhea'],
+    crossCutting: true,
+    basePrior: 12,
+    signals: [
+      { tags: ['sym:ams_op_salivation', 'sym:sob_salivation_op'], weight: 36, label: 'Salivation / garlic odor / pesticide', redFlag: true },
+      { tag: 'eye:pup_pinpoint', weight: 28, label: 'Pinpoint pupils (miosis)', redFlag: true },
+      { tag: 'skin:gen_diaphoresis', weight: 20, label: 'Profuse sweating / secretions' },
+      { tag: 'resp:resp_creps', weight: 20, label: 'Bronchorrhea / pulmonary creps', redFlag: true },
+      { tag: 'hr:any_brady', weight: 18, label: 'Muscarinic bradycardia' },
+      { tag: 'sym:ams_substance', weight: 18, label: 'Suspected ingestion' },
+      { tag: 'hx:hx_etoh_toxin', weight: 14, label: 'Toxin exposure' }
+    ],
+    summary: 'Cholinergic crisis (DUMBELS + nicotinic weakness) from pesticide ingestion/skin exposure; death occurs rapidly from bronchorrhea, laryngospasm, and respiratory muscle paralysis.',
+    stabilization: 'Remove contaminated clothes & wash skin (wear PPE!), airway suctioning + O₂; IV Atropine 2–5 mg bolus, DOUBLING every 3–5 min until lungs are clear/dry (do NOT chase pupil dilation!) → Atropine infusion + IV Pralidoxime (PAM) 1–2 g.',
+    commonFindings: [
+      { label: 'SLUDGE/DUMBELS: Salivation, bronchorrhea, pinpoint pupils, bradycardia, sweating, vomiting/diarrhea', matchTags: ['eye:pup_pinpoint', 'resp:resp_creps', 'skin:gen_diaphoresis', 'hr:any_brady'] },
+      { label: 'Nicotinic fasciculations progressing to respiratory muscle paralysis (Intermediate Syndrome)', matchTags: ['sym:ams_op_salivation'] }
+    ],
+    redFlags: ['Atropinize aggressively until chest secretions dry — under-atropinization causes hypoxic arrest', 'Avoid succinylcholine if intubating (prolonged paralysis via inhibited pseudocholinesterase)', 'Watch 24–72h for Intermediate Syndrome (neck flexor/respiratory weakness)'],
+    tests: {
+      physical: ['Check lung fields for bronchorrhea, pupil size, fasciculations, neck flexor strength, garlic/kerosene smell'],
+      ancillary: ['VBG/ABG + Lactate + Electrolytes', 'ECG (QTc prolongation)', 'Serum Pseudocholinesterase (confirmatory — NEVER delay Atropine for result!)']
+    }
+  },
+  {
+    id: 'corrosive_ingestion',
+    name: 'Corrosive / Acid-Alkali Ingestion',
+    severity: 'CRITICAL',
+    chiefComplaints: ['abd_pain', 'gi_bleed', 'vomiting_diarrhea', 'rash_anaphylaxis'],
+    crossCutting: false,
+    basePrior: 8,
+    signals: [
+      { tag: 'sym:gib_caustic', weight: 38, label: 'Acid / alkali / corrosive ingestion', redFlag: true },
+      { tag: 'po:po_burns_ulcer', weight: 32, label: 'Oral mucosal burns / ulcers', redFlag: true },
+      { tag: 'skin:gen_stridor', weight: 28, label: 'Stridor / laryngeal edema', redFlag: true },
+      { tag: 'po:po_hematemesis', weight: 14, label: 'Hematemesis' },
+      { tag: 'abd:abd_peritonism', weight: 16, label: 'Peritonism (gastric perforation!)' }
+    ],
+    summary: 'Chemical burn of oropharynx, esophagus, and stomach (toilet cleaner/acid/alkali); immediate threats are airway edema and acute gastroesophageal perforation.',
+    stabilization: 'Early awake/video intubation if stridor, drooling, or hoarseness; NPO, IV fluids + IV PPI. NEVER induce emesis, NEVER give activated charcoal/neutralizers, NEVER pass a blind NG tube!',
+    commonFindings: [
+      { label: 'Drooling, odynophagia, oral burns, stridor, epigastric/retrosternal pain', matchTags: ['po:po_burns_ulcer', 'skin:gen_stridor', 'sym:gib_caustic'] }
+    ],
+    redFlags: ['Absence of oral burns does NOT exclude severe esophageal/gastric necrosis!', 'Subcutaneous emphysema, rigid abdomen, or severe acidosis = perforation (emergent OR)'],
+    tests: {
+      physical: ['Inspect lips/palate/uvula gently, listen for stridor, palpate neck for crepitus & abdomen for peritonism'],
+      ancillary: ['Erect CXR (pneumomediastinum / free air)', 'VBG + Lactate (acidosis predicts necrosis), CBC, Type & crossmatch', 'Upper GI Endoscopy within 12–24h if no perforation']
+    }
+  },
+  {
+    id: 'pulmonary_tb',
+    name: 'Pulmonary Tuberculosis / TB Effusion / Massive Hemoptysis',
+    severity: 'URGENT',
+    chiefComplaints: ['sob', 'chest_pain', 'fever'],
+    crossCutting: false,
+    basePrior: 13,
+    signals: [
+      { tags: ['sym:sob_chronic_tb', 'sym:fev_chronic_cough'], weight: 28, label: 'Chronic cough / night sweats / weight loss', redFlag: true },
+      { tags: ['sym:cp_hemoptysis', 'sym:sob_hemoptysis'], weight: 22, label: 'Hemoptysis' },
+      { tag: 'dur:gt3d', weight: 12, label: 'Prolonged duration (> 3 days)' },
+      { tags: ['resp:resp_dec_left', 'resp:resp_dec_right'], weight: 14, label: 'Unilateral effusion / reduced air entry' },
+      { tag: 'hx:hx_immuno', weight: 12, label: 'Immunocompromised / HIV' },
+      { tag: 'hx:hx_dm', weight: 8, label: 'Diabetes (TB risk)' }
+    ],
+    summary: 'High-prevalence respiratory emergency in India presenting with massive hemoptysis, large pleural effusion, destroyed-lung respiratory failure, or miliary/TB sepsis.',
+    stabilization: 'Isolate/mask immediately! For massive hemoptysis (>200 mL): lay BLEEDING LUNG DOWN, protect airway, IV Tranexamic acid, urgent pulmonology/IR bronchial artery embolization; drain large symptomatic effusion carefully.',
+    commonFindings: [
+      { label: 'Chronic cough >2 weeks, evening fever/night sweats, weight loss, hemoptysis, apical creps or stony dullness', matchTags: ['sym:sob_chronic_tb', 'sym:fev_chronic_cough', 'sym:sob_hemoptysis'] }
+    ],
+    redFlags: ['Massive hemoptysis kills by ASPHYXIATION, not exsanguination — lateral decubitus bleeding-side down!', 'Check for TB meningitis if headache/altered sensorium coexists'],
+    tests: {
+      physical: ['Check percussion dullness (effusion), bronchial breath sounds, cervical lymphadenopathy, cachexia'],
+      ancillary: ['Chest X-ray', 'Sputum AFB + CBNAAT (GeneXpert)', 'CBC, RFT, LFT (baseline pre-ATT), HIV screen, ABG if hypoxic']
+    }
+  },
+  {
+    id: 'enteric_typhoid',
+    name: 'Enteric Fever (Typhoid) & Ileal Perforation Watch',
+    severity: 'URGENT',
+    chiefComplaints: ['fever', 'abd_pain', 'vomiting_diarrhea'],
+    crossCutting: false,
+    basePrior: 12,
+    signals: [
+      { tag: 'dur:gt3d', weight: 16, label: 'Fever > 3 days' },
+      { tag: 'temp:any_fever', weight: 14, label: 'High sustained fever' },
+      { tag: 'hr:brady', weight: 14, label: 'Relative bradycardia (Faget sign)' },
+      { tags: ['grid:rif', 'grid:umbilical'], weight: 14, label: 'RIF / central abdominal tenderness' },
+      { tag: 'abd:abd_peritonism', weight: 22, label: 'Peritonism (ileal perforation!)', redFlag: true },
+      { tag: 'sym:fev_diarrhea', weight: 10, label: 'Pea-soup diarrhea / abdominal pain' }
+    ],
+    summary: 'Salmonella Typhi/Paratyphi systemic illness common in India; main ER life threats are 2nd/3rd-week ileal perforation and severe GI hemorrhage.',
+    stabilization: 'IV fluids, blood cultures → IV Ceftriaxone/Azithromycin; if ANY guarding/rigidity or free air → immediate NPO + surgical laparotomy for ileal perforation.',
+    commonFindings: [
+      { label: 'Prolonged high fever (>5 days), coated tongue, headache, abdominal tenderness, relative bradycardia', matchTags: ['dur:gt3d', 'temp:any_fever', 'hr:brady'] },
+      { label: 'Sudden worsening RIF pain + guarding in week 2–3 = Ileal Perforation!', matchTags: ['grid:rif', 'abd:abd_peritonism'] }
+    ],
+    redFlags: ['Sudden abdominal guarding/rigidity or melena in a typhoid fever patient = surgical emergency!'],
+    tests: {
+      physical: ['Check RIF tenderness/guarding, hepatosplenomegaly, coated tongue'],
+      ancillary: ['Blood Culture (gold standard week 1; start antibiotics after drawing)', 'CBC, LFT, Erect CXR / AXR immediately if abdominal guarding (free air)']
+    }
+  },
+  {
+    id: 'urinary_retention_aki',
+    name: 'Acute Urinary Retention (AUR) / Post-Renal AKI',
+    severity: 'URGENT',
+    chiefComplaints: ['abd_pain', 'flank_back_pain', 'ams'],
+    crossCutting: false,
+    basePrior: 12,
+    signals: [
+      { tag: 'sym:abd_urinary_retention', weight: 36, label: 'Unable to pass urine / suprapubic fullness', redFlag: true },
+      { tag: 'grid:hypogastric', weight: 22, label: 'Hypogastric / suprapubic localization' },
+      { tag: 'abd:abd_mass', weight: 20, label: 'Palpable distended bladder' },
+      { tag: 'sym:vd_oliguria', weight: 16, label: 'Oliguria / anuria' },
+      { tag: 'demo:elderly', weight: 10, label: 'Elderly (BPH / catheter block)' },
+      { tag: 'pocus:pocus_hydro', weight: 18, label: 'Bilateral hydronephrosis on POCUS' },
+      { tag: 'abg:abg_hyper_k', weight: 16, label: 'Hyperkalemia from post-renal AKI', redFlag: true }
+    ],
+    summary: 'Painful bladder outlet obstruction (BPH, stricture, clots, stones, anticholinergics) or spinal cord compression; major reversible cause of acute delirium and hyperkalemic AKI in elderly.',
+    stabilization: 'Gentle Foley catheterization (use coude tip if BPH; urology SPC if urethral trauma/blood at meatus); check K⁺ immediately & monitor for post-obstructive diuresis.',
+    commonFindings: [
+      { label: 'Suprapubic pain + tender dull midline mass + inability to void (or overflow agitation in elderly)', matchTags: ['sym:abd_urinary_retention', 'grid:hypogastric', 'abd:abd_mass'] }
+    ],
+    redFlags: ['Urinary retention + back pain + leg numbness/lax anal tone = CAUDA EQUINA SYNDROME!', 'Check ECG & K⁺ immediately if obstructed >12–24h'],
+    tests: {
+      physical: ['Percuss/palpate suprapubic bladder, PR exam for prostate/stool impaction, brief lower limb neuro + saddle check'],
+      ancillary: ['Bedside Bladder & Renal POCUS', 'RFT + Electrolytes (K⁺) + Urinalysis + ECG']
+    }
+  },
+  {
+    id: 'preeclampsia_eclampsia',
+    name: 'Severe Preeclampsia / Eclampsia / HELLP',
+    severity: 'CRITICAL',
+    chiefComplaints: ['headache', 'ams', 'abd_pain', 'sob'],
+    crossCutting: true,
+    requiresFemale: true,
+    basePrior: 10,
+    signals: [
+      { tag: 'demo:pregnant', weight: 30, label: 'Pregnant patient', redFlag: true },
+      { tag: 'demo:preg_possible', weight: 14, label: 'Possible pregnancy / postpartum' },
+      { tag: 'bp:sev_hyper', weight: 30, label: 'BP ≥ 160–180 / 110–120', redFlag: true },
+      { tag: 'bp:any_hyper', weight: 18, label: 'Hypertension in pregnancy' },
+      { tag: 'cns:cns_seizure', weight: 28, label: 'Eclamptic seizure!', redFlag: true },
+      { tag: 'sym:ha_visual_halos', weight: 14, label: 'Visual disturbances / scotoma' },
+      { tags: ['grid:rhc', 'grid:epigastric'], weight: 14, label: 'RUQ / epigastric liver capsule pain (HELLP)' },
+      { tag: 'pic:pic_edema', weight: 10, label: 'Edema' },
+      { tag: 'demo:elderly', weight: -35, label: 'Post-menopausal age' }
+    ],
+    summary: 'Obstetric hypertensive crisis (≥20 weeks gestation up to 6 weeks postpartum) causing seizures (Eclampsia), hepatic rupture/HELLP, stroke, and pulmonary edema.',
+    stabilization: 'IV Magnesium Sulfate STAT (4 g IV load over 15–20 min + 1 g/hr infusion, or Pritchard IM if no pump!) to stop/prevent seizures + IV Labetalol / oral Nifedipine to bring BP <160/110 + urgent OB/GYN delivery!',
+    commonFindings: [
+      { label: 'Pregnant/postpartum + HTN + severe headache/visual scotomata + RUQ/epigastric pain + brisk reflexes', matchTags: ['demo:pregnant', 'bp:any_hyper', 'grid:rhc', 'sym:ha_visual_halos'] },
+      { label: 'New seizure in pregnancy/postpartum = Eclampsia until proven otherwise', matchTags: ['cns:cns_seizure'] }
+    ],
+    redFlags: ['Can occur up to 4–6 WEEKS POSTPARTUM!', 'Avoid ACEi/ARBs; watch MgSO₄ toxicity (loss of patellar reflex, RR <12 → IV Calcium Gluconate)'],
+    tests: {
+      physical: ['Check BP, patellar reflexes & clonus, RUQ tenderness, lung bases (pulmonary edema), fetal heart'],
+      ancillary: ['Urine Dipstick (proteinuria)', 'CBC (platelets <100k = HELLP), LFT (elevated AST/ALT), LDH, RFT, Coag']
+    }
+  },
+  {
+    id: 'testicular_torsion',
+    name: 'Testicular Torsion (Acute Scrotum)',
+    severity: 'CRITICAL',
+    chiefComplaints: ['abd_pain', 'flank_back_pain'],
+    crossCutting: false,
+    basePrior: 6,
+    signals: [
+      { tag: 'sym:abd_scrotal_groin', weight: 40, label: 'Acute scrotal / groin pain', redFlag: true },
+      { tag: 'demo:male', weight: 12, label: 'Male patient' },
+      { tag: 'demo:young', weight: 14, label: 'Young male' },
+      { tag: 'sym:abd_sudden_severe', weight: 14, label: 'Sudden severe onset' },
+      { tags: ['grid:rif', 'grid:lif', 'grid:hypogastric'], weight: 10, label: 'Referred lower abdominal pain' },
+      { tag: 'demo:female', weight: -40, label: 'Female excludes testicular torsion' }
+    ],
+    summary: 'Twisting of spermatic cord causing testicular ischemia; frequently presents as sudden lower abdominal pain and vomiting in young males.',
+    stabilization: 'NPO + IMMEDIATE Urology surgical detorsion (salvage rate drops steeply after 6 hours!). Do NOT delay OR for ultrasound if clinical exam is classic!',
+    commonFindings: [
+      { label: 'Sudden severe unilateral scrotal/lower-quadrant pain + nausea/vomiting + high-riding transverse testis + absent cremasteric reflex', matchTags: ['sym:abd_scrotal_groin', 'sym:abd_sudden_severe'] }
+    ],
+    redFlags: ['Always examine external genitalia in EVERY young male with lower abdominal or flank pain!'],
+    tests: {
+      physical: ['Check testicular lie (high-riding/horizontal), Prehn sign, and cremasteric reflex'],
+      ancillary: ['Color Doppler Scrotal Ultrasound ONLY if equivocal & immediately available (never delay >6h window)']
+    }
+  },
+  {
+    id: 'heat_stroke',
+    name: 'Heat Stroke / Severe Hyperthermia',
+    severity: 'CRITICAL',
+    chiefComplaints: ['ams', 'fever', 'syncope'],
+    crossCutting: true,
+    basePrior: 8,
+    signals: [
+      { tag: 'sym:ams_heat_exertion', weight: 32, label: 'Heat wave / exertion exposure', redFlag: true },
+      { tag: 'temp:high_fever', weight: 30, label: 'Temp ≥ 103°F (Hyperthermia)', redFlag: true },
+      { tag: 'gcs:altered', weight: 20, label: 'CNS dysfunction (delirium / coma)', redFlag: true },
+      { tag: 'hr:any_tachy', weight: 10, label: 'Marked tachycardia' },
+      { tag: 'bp:any_hypo', weight: 10, label: 'Hypotension' }
+    ],
+    summary: 'Core hyperthermia (typically ≥104–105°F) WITH CNS dysfunction causing multiorgan failure (rhabdomyolysis, DIC, AKI, liver injury); common in Indian summer heat waves.',
+    stabilization: 'COOL FIRST, TRANSPORT/TEST SECOND! Strip clothing, ice packs to neck/axillae/groin + cold water misting + high-speed fans (or cold-water immersion); IV cooled NS; stop active cooling around 101–102°F to avoid overshoot.',
+    commonFindings: [
+      { label: 'Temp ≥103–105°F + delirium/seizure/coma during heat exposure; skin may be hot-dry OR sweating (exertional)', matchTags: ['temp:high_fever', 'gcs:altered', 'sym:ams_heat_exertion'] }
+    ],
+    redFlags: ['Antipyretics (paracetamol/NSAIDs) DO NOT WORK in heat stroke and worsen liver/renal injury!', 'Watch for hyperkalemia, rhabdomyolysis, and DIC'],
+    tests: {
+      physical: ['Measure core rectal/esophageal temp if possible, serial GCS, check muscle rigidity (NMS/serotonin mimic)'],
+      ancillary: ['STAT HGT, Electrolytes (K⁺, Na⁺), RFT, LFT, CK, Coag/INR, VBG/Lactate']
+    }
+  },
+  {
+    id: 'snakebite_envenomation',
+    name: 'Snakebite Envenomation (Viper Vasculotoxic / Elapid Neurotoxic)',
+    severity: 'CRITICAL',
+    chiefComplaints: ['limb_pain', 'neuro_deficit', 'ams', 'gi_bleed'],
+    crossCutting: true,
+    basePrior: 8,
+    signals: [
+      { tags: ['sym:lp_snake_bite', 'sym:nd_ptosis_bite'], weight: 42, label: 'Snakebite / ptosis / bulbar palsy', redFlag: true },
+      { tag: 'sym:nd_vertigo_diplopia', weight: 16, label: 'Diplopia / dysphagia / CN palsy' },
+      { tag: 'sym:lp_warm_erythema', weight: 10, label: 'Rapid local limb swelling' },
+      { tag: 'skin:gen_petechiae', weight: 12, label: 'Bleeding / ecchymosis' },
+      { tag: 'bp:any_hypo', weight: 12, label: 'Envenomation shock' }
+    ],
+    summary: 'Common rural/peri-urban Indian ER emergency: Russell/Saw-scaled Viper causes local necrosis, coagulopathy/DIC, and AKI; Cobra/Krait causes descending neuroparalysis (ptosis → respiratory arrest).',
+    stabilization: 'Immobilize limb cleanly (NO tourniquet, NO cutting/sucking!), airway readiness; perform 20-min Whole Blood Clotting Test (20WBCT). If incoagulable OR neurotoxicity OR systemic/rapid swelling → Polyvalent Anti-Snake Venom (ASV, 10 vials IV over 1h) + Neostigmine/Atropine trial if neurotoxic!',
+    commonFindings: [
+      { label: 'Bite marks + rapid limb swelling/blistering + gum/venipuncture bleeding (Viper)', matchTags: ['sym:lp_snake_bite', 'skin:gen_petechiae'] },
+      { label: 'Early morning krait bite (painless!) → ptosis, diplopia, dysphagia, broken-neck sign (Elapid)', matchTags: ['sym:nd_ptosis_bite', 'sym:nd_vertigo_diplopia'] }
+    ],
+    redFlags: ['Krait bites during sleep are often PAINLESS with minimal local swelling — unexplained acute ptosis/bulbar palsy in India = Krait until proven otherwise!', 'Watch closely for ASV anaphylaxis (keep Epinephrine drawn up!)'],
+    tests: {
+      physical: ['Check ptosis (upward gaze test), single-breath count (<20 = impending resp failure), gum bleeding, mark limb swelling edge hourly'],
+      ancillary: ['20-Minute Whole Blood Clotting Test (20WBCT) STAT', 'CBC, PT/INR, RFT, Electrolytes (K⁺), Urine output/hematuria, VBG']
     }
   }
 ];

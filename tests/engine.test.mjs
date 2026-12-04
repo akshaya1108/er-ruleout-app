@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { CHIEF_COMPLAINTS } from '../src/data/clinical-options.js';
+import { DISEASES } from '../src/data/diseases.js';
 import { createDefaultPatient, extractPhysiology } from '../src/engine/physiology.js';
 import { evaluateDifferentials } from '../src/engine/scorer.js';
 
@@ -108,4 +110,72 @@ test('Unselected vitals assume normal while preserving critical chest pain safet
   assert.ok(res.results.some((r) => r.id === 'acs_stemi'));
   assert.ok(res.results.some((r) => r.id === 'pulmonary_embolism'));
   assert.ok(res.results.some((r) => r.id === 'aortic_dissection'));
+});
+
+test('Indian ER Hepatitis / ALF triggers strongly on icterus + RHC + hypoglycemia + altered GCS', () => {
+  const pt = createDefaultPatient('Bed 7');
+  pt.chiefComplaint = 'abd_pain';
+  pt.symptoms = ['abd_jaundice_dark_urine'];
+  pt.general.piccle = ['pic_icterus'];
+  pt.abdomen.findings = ['abd_tenderness'];
+  pt.abdomen.grid = ['rhc'];
+  pt.vitals.hgt = { bucket: null, value: '52' };
+  pt.neuro.gcsE = 3;
+  pt.neuro.gcsV = 4;
+  pt.neuro.gcsM = 6;
+
+  const res = evaluateDifferentials(pt, 'likelihood');
+  const hep = res.results.find((r) => r.id === 'acute_hepatitis_alf');
+  assert.ok(hep);
+  assert.equal(hep.likelihoodTier, 'HIGH');
+});
+
+test('Organophosphate poisoning triggers on pinpoint pupils + salivation + creps + bradycardia', () => {
+  const pt = createDefaultPatient('Bed 8');
+  pt.chiefComplaint = 'ams';
+  pt.symptoms = ['ams_op_salivation'];
+  pt.general.eyes = ['pup_pinpoint'];
+  pt.general.skin = ['gen_diaphoresis'];
+  pt.respCvs.resp = ['resp_creps'];
+  pt.vitals.hr = { bucket: null, value: '46' };
+
+  const res = evaluateDifferentials(pt, 'likelihood');
+  assert.equal(res.results[0].id, 'op_poisoning');
+  assert.equal(res.results[0].likelihoodTier, 'HIGH');
+});
+
+test('Pregnant patient with severe HTN + headache + seizure prioritizes Preeclampsia / Eclampsia', () => {
+  const pt = createDefaultPatient('Bed 9');
+  pt.age = '26';
+  pt.sex = 'F';
+  pt.pregnancy = 'pregnant';
+  pt.chiefComplaint = 'headache';
+  pt.symptoms = ['ha_visual_halos'];
+  pt.vitals.bp = { bucket: null, sbp: '186', dbp: '116' };
+  pt.neuro.findings = ['cns_seizure'];
+
+  const res = evaluateDifferentials(pt, 'severity');
+  const eclampsia = res.results.find((r) => r.id === 'preeclampsia_eclampsia');
+  assert.ok(eclampsia);
+  assert.equal(eclampsia.severity, 'CRITICAL');
+  assert.equal(eclampsia.likelihoodTier, 'HIGH');
+});
+
+test('Every symptom option in clinical-options.js maps to at least one disease rule', () => {
+  const referencedTags = new Set();
+  for (const d of DISEASES) {
+    for (const s of d.signals) {
+      if (s.tag) referencedTags.add(s.tag);
+      if (Array.isArray(s.tags)) s.tags.forEach((t) => referencedTags.add(t));
+    }
+  }
+  const orphans = [];
+  for (const cc of CHIEF_COMPLAINTS) {
+    for (const sym of cc.symptoms) {
+      if (!referencedTags.has(`sym:${sym.id}`)) {
+        orphans.push(`${cc.id}:${sym.id}`);
+      }
+    }
+  }
+  assert.deepEqual(orphans, []);
 });

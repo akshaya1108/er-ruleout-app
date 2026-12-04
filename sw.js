@@ -1,4 +1,4 @@
-const CACHE_NAME = 'er-ruleout-v1';
+const CACHE_NAME = 'er-ruleout-v2';
 
 const PRECACHE_ASSETS = [
   './',
