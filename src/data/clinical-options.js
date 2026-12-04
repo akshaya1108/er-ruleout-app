@@ -416,6 +416,8 @@ export function getOptionLabel(opt, sex) {
   return opt.label;
 }
 
+export const BED_NUMBERS = Array.from({ length: 18 }, (_, i) => `Bed ${i + 1}`);
+
 export const DURATIONS = [
   { id: 'lt1h', label: '< 1 hr' },
   { id: '1_6h', label: '1–6 hrs' },

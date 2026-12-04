@@ -1,4 +1,4 @@
-import { CHIEF_COMPLAINTS, isOptionVisibleForSex, VITALS_CONFIG } from './data/clinical-options.js';
+import { BED_NUMBERS, CHIEF_COMPLAINTS, isOptionVisibleForSex, VITALS_CONFIG } from './data/clinical-options.js';
 import {
   buildAnonymizedSummary,
   classifyVitalNumber,
@@ -7,12 +7,12 @@ import {
 import { evaluateDifferentials } from './engine/scorer.js';
 import { renderDDPane } from './ui/dd-pane.js';
 import { renderDiseaseModal } from './ui/detail-modal.js';
-import { escHtml } from './ui/icons.js';
+import { escHtml, getNextAvailableBed } from './ui/icons.js';
 import { renderInputPane, renderSymptomSuggestionsHtml } from './ui/input-pane.js';
 import { renderBedsModal, renderTopHeader } from './ui/patient-bar.js';
 
 const STORAGE_KEY = 'er_ruleout_state_v1';
-const MAX_PATIENTS = 10;
+const MAX_PATIENTS = BED_NUMBERS.length;
 
 const SYMPTOM_BY_ID = new Map();
 CHIEF_COMPLAINTS.forEach((cc) => {
@@ -143,6 +143,7 @@ function renderAll({ skipInputPaneRebuild = false } = {}) {
     const prevScroll = dom.paneInput.scrollTop;
     dom.paneInput.innerHTML = renderInputPane({
       patient,
+      patients: appState.patients,
       phys: evalResult.phys,
       uiState: appState.uiState
     });
@@ -336,7 +337,13 @@ function handleAction(actionEl, event) {
       const bedNoInput = document.getElementById('new-bed-no');
       const ageInput = document.getElementById('new-bed-age');
       const sexSelect = document.getElementById('new-bed-sex');
-      const newPt = createDefaultPatient((bedNoInput?.value || '').trim() || `Bed ${appState.patients.length + 1}`);
+      const selectedBed = (bedNoInput?.value || '').trim();
+      const isTaken = appState.patients.some((p) => (p.bedNo || '').trim() === selectedBed);
+      const chosenBed =
+        selectedBed && !isTaken
+          ? selectedBed
+          : getNextAvailableBed(appState.patients) || `Bed ${appState.patients.length + 1}`;
+      const newPt = createDefaultPatient(chosenBed);
       newPt.age = ageInput?.value || '';
       newPt.sex = sexSelect?.value === 'F' ? 'F' : 'M';
       appState.patients.unshift(newPt);
@@ -737,6 +744,18 @@ document.addEventListener('click', (event) => {
 document.addEventListener('change', (event) => {
   const target = event.target;
   const patient = getActivePatient();
+
+  if (target.dataset.action === 'set-bed-no') {
+    const nextBed = (target.value || '').trim();
+    const usedByOther = appState.patients.some((p) => p.id !== patient.id && (p.bedNo || '').trim() === nextBed);
+    if (!nextBed || usedByOther) {
+      target.value = patient.bedNo;
+      return;
+    }
+    patient.bedNo = nextBed;
+    renderAll();
+    return;
+  }
 
   if (target.dataset.action === 'set-cc') {
     const prevCC = patient.chiefComplaint;

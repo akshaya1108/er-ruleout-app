@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   ABDOMEN_OPTIONS,
   ALL_SYMPTOMS,
+  BED_NUMBERS,
   CHIEF_COMPLAINTS,
   COMORBS_RISKS,
   CVS_EXAM_OPTIONS,
@@ -20,6 +21,7 @@ import {
 import { DISEASES } from '../src/data/diseases.js';
 import { createDefaultPatient, extractPhysiology } from '../src/engine/physiology.js';
 import { evaluateDifferentials } from '../src/engine/scorer.js';
+import { getNextAvailableBed, renderBedOptionsHtml } from '../src/ui/icons.js';
 
 test('Chest pain with tearing back radiation + severe HTN + pulse deficit prioritizes Aortic Dissection', () => {
   const pt = createDefaultPatient('Bed 1');
@@ -290,6 +292,29 @@ test('Obstetric DDs are excluded when pregnancy is no, and sex-specific question
   const synBleed = ALL_SYMPTOMS.find((s) => s.id === 'syn_bleed');
   assert.equal(getOptionLabel(synBleed, 'M'), 'Heavy PR / GI bleeding');
   assert.equal(getOptionLabel(synBleed, 'F'), 'Heavy PV or PR bleeding');
+});
+
+test('Bed dropdown covers Bed 1 to 18 and disables already-used beds', () => {
+  assert.equal(BED_NUMBERS.length, 18);
+  assert.equal(BED_NUMBERS[0], 'Bed 1');
+  assert.equal(BED_NUMBERS[17], 'Bed 18');
+
+  const p1 = createDefaultPatient('Bed 1');
+  const p3 = createDefaultPatient('Bed 3');
+  const patients = [p1, p3];
+
+  assert.equal(getNextAvailableBed(patients), 'Bed 2');
+
+  const newBedHtml = renderBedOptionsHtml({ patients, selectedBed: 'Bed 2' });
+  assert.match(newBedHtml, /<option value="Bed 1" disabled>Bed 1 \(Used\)<\/option>/);
+  assert.match(newBedHtml, /<option value="Bed 2" selected>Bed 2<\/option>/);
+  assert.match(newBedHtml, /<option value="Bed 3" disabled>Bed 3 \(Used\)<\/option>/);
+  assert.match(newBedHtml, /<option value="Bed 18" >Bed 18<\/option>/);
+
+  // Active patient dropdown keeps its own bed selectable while disabling others
+  const p3SelfHtml = renderBedOptionsHtml({ patients, excludePatientId: p3.id, selectedBed: 'Bed 3' });
+  assert.match(p3SelfHtml, /<option value="Bed 1" disabled>Bed 1 \(Used\)<\/option>/);
+  assert.match(p3SelfHtml, /<option value="Bed 3" selected>Bed 3<\/option>/);
 });
 
 test('Every symptom and exam option in clinical-options.js maps (directly or via alias) to at least one disease rule', () => {

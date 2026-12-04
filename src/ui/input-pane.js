@@ -26,7 +26,7 @@ import {
   VITALS_CONFIG
 } from '../data/clinical-options.js';
 import { classifyVitalNumber } from '../engine/physiology.js';
-import { escHtml, iconHtml } from './icons.js';
+import { escHtml, iconHtml, renderBedOptionsHtml } from './icons.js';
 
 function renderChipGroup({ items, selected = [], groupType, category, normalId = null }) {
   return `
@@ -232,7 +232,7 @@ export function renderSymptomSuggestionsHtml(query, selectedIds = [], sex = 'M')
     .join('');
 }
 
-export function renderInputPane({ patient, phys, uiState }) {
+export function renderInputPane({ patient, patients = [], phys, uiState }) {
   const ccObj = CHIEF_COMPLAINTS.find((c) => c.id === patient.chiefComplaint);
   const visibleCcSymptoms = (ccObj?.symptoms || []).filter((s) => isOptionVisibleForSex(s, patient.sex));
   const ccSymptomIds = new Set(visibleCcSymptoms.map((s) => s.id));
@@ -589,7 +589,9 @@ export function renderInputPane({ patient, phys, uiState }) {
         <div class="demo-row">
           <label class="field-compact bed-field">
             <span>Bed</span>
-            <input type="text" maxlength="16" placeholder="Bed 1" value="${escHtml(patient.bedNo)}" data-patient-input="bedNo">
+            <select id="active-bed-select" class="bed-select" data-action="set-bed-no" aria-label="Bed Number">
+              ${renderBedOptionsHtml({ patients, excludePatientId: patient.id, selectedBed: patient.bedNo || 'Bed 1' })}
+            </select>
           </label>
           <label class="field-compact age-field">
             <span>Age</span>

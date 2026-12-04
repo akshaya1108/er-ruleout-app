@@ -1,5 +1,5 @@
-import { CHIEF_COMPLAINTS } from '../data/clinical-options.js';
-import { iconHtml, escHtml } from './icons.js';
+import { BED_NUMBERS, CHIEF_COMPLAINTS } from '../data/clinical-options.js';
+import { escHtml, getNextAvailableBed, iconHtml, renderBedOptionsHtml } from './icons.js';
 
 export function renderTopHeader({ patient, patients, counts, phys, activePane }) {
   const ccLabel = CHIEF_COMPLAINTS.find((c) => c.id === patient.chiefComplaint)?.label || 'Select Chief Complaint';
@@ -10,7 +10,7 @@ export function renderTopHeader({ patient, patients, counts, phys, activePane })
       <button type="button" class="bed-switcher-btn" data-action="open-beds" aria-label="Switch or manage patient beds">
         <span class="bed-badge">${iconHtml('bed-double', 'icon-sm')} <strong>${escHtml(patient.bedNo || 'Bed 1')}</strong></span>
         <span class="bed-meta">${escHtml(ageSex)} • ${escHtml(ccLabel)}</span>
-        <span class="slot-count">${patients.length}/10</span>
+        <span class="slot-count">${patients.length}/${BED_NUMBERS.length}</span>
         ${iconHtml('chevron-down', 'icon-sm')}
       </button>
 
@@ -48,7 +48,8 @@ export function renderTopHeader({ patient, patients, counts, phys, activePane })
 }
 
 export function renderBedsModal({ patients, activeId, evaluateFn }) {
-  const canAdd = patients.length < 10;
+  const nextBed = getNextAvailableBed(patients);
+  const canAdd = patients.length < BED_NUMBERS.length && Boolean(nextBed);
 
   return `
     <div class="modal-backdrop" data-action="close-beds-modal">
@@ -56,7 +57,7 @@ export function renderBedsModal({ patients, activeId, evaluateFn }) {
         <div class="sheet-handle"></div>
         <div class="sheet-header">
           <div>
-            <h2>Active ER Beds (${patients.length}/10)</h2>
+            <h2>Active ER Beds (${patients.length}/${BED_NUMBERS.length})</h2>
             <p class="sheet-sub">Saved locally on this device. No patient names or MRNs stored.</p>
           </div>
           <button type="button" class="close-circle-btn" data-action="close-beds-modal" aria-label="Close">
@@ -68,7 +69,9 @@ export function renderBedsModal({ patients, activeId, evaluateFn }) {
           <div class="new-bed-fields">
             <label>
               <span>Bed No</span>
-              <input type="text" id="new-bed-no" placeholder="e.g. Bed ${patients.length + 1}" maxlength="16" value="Bed ${patients.length + 1}" ${!canAdd ? 'disabled' : ''}>
+              <select id="new-bed-no" aria-label="Select Bed Number" ${!canAdd ? 'disabled' : ''}>
+                ${renderBedOptionsHtml({ patients, selectedBed: nextBed })}
+              </select>
             </label>
             <label>
               <span>Age</span>
@@ -84,7 +87,7 @@ export function renderBedsModal({ patients, activeId, evaluateFn }) {
           </div>
           <button type="button" class="primary-btn full-width" data-action="create-bed" ${!canAdd ? 'disabled' : ''}>
             ${iconHtml('plus', 'icon-sm')}
-            <span>${canAdd ? 'Add & Open Patient Bed' : 'Max 10 Beds Reached — Discharge One Below'}</span>
+            <span>${canAdd ? 'Add & Open Patient Bed' : `Max ${BED_NUMBERS.length} Beds Reached — Discharge One Below`}</span>
           </button>
         </div>
 
