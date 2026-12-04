@@ -64,10 +64,24 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  const rawKey =
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+    process.env.gemini_api_key ||
+    process.env.google_api_key;
+  const apiKey = typeof rawKey === 'string' ? rawKey.trim() : '';
   if (!apiKey) {
+    const envName = process.env.VERCEL_ENV || 'unknown';
+    const commit = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7) || 'local';
+    const host = req.headers?.host || 'unknown';
+    const matchingVarNames = Object.keys(process.env).filter((k) =>
+      /^(GEMINI|GOOGLE_API|GOOGLE_GEN)/i.test(k)
+    );
     return res.status(503).json({
-      error: 'GEMINI_API_KEY is not configured in Vercel Environment Variables.'
+      error: `GEMINI_API_KEY is missing in this deployment runtime (env: ${envName}, commit: ${commit}, host: ${host}, matching keys seen: ${
+        matchingVarNames.length ? matchingVarNames.join(', ') : 'none'
+      }). Add GEMINI_API_KEY inside Project Settings -> Environment Variables for "${envName}" and Redeploy.`
     });
   }
 

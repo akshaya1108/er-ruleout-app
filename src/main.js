@@ -322,7 +322,8 @@ async function runGeminiConsult() {
 
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok) {
-      throw new Error(data.error || `Server error (${resp.status})`);
+      const msg = [data.error, data.details].filter(Boolean).join(' — ');
+      throw new Error(msg || `Server error (${resp.status})`);
     }
 
     patient.aiConsult = data.consult;
