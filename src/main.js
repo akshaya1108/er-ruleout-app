@@ -239,21 +239,51 @@ function renderModals(patient, evalResult) {
   dom.modalRoot.innerHTML = '';
 }
 
+let scrollRaf = null;
+let programmaticScroll = null;
+
+function syncActivePaneTabs(paneIndex) {
+  const tabs = dom.header.querySelectorAll('.pane-tab[data-pane]');
+  if (!tabs.length) return false;
+  tabs.forEach((btn) => {
+    const isAct = Number(btn.dataset.pane) === paneIndex;
+    btn.classList.toggle('is-active', isAct);
+    btn.setAttribute('aria-selected', String(isAct));
+  });
+  return true;
+}
+
+function clearProgrammaticScroll() {
+  if (programmaticScroll?.timer) clearTimeout(programmaticScroll.timer);
+  programmaticScroll = null;
+}
+
 function scrollToPane(paneIndex, smooth = true) {
   appState.activePane = paneIndex;
-  const width = dom.track.clientWidth;
+  if (!syncActivePaneTabs(paneIndex)) {
+    const patient = getActivePatient();
+    const evalResult = evaluateDifferentials(patient, appState.sortBy);
+    dom.header.innerHTML = renderTopHeader({
+      patient,
+      patients: appState.patients,
+      counts: evalResult.counts,
+      phys: evalResult.phys,
+      activePane: appState.activePane
+    });
+  }
+  const width = dom.track.clientWidth || 1;
+  const targetLeft = paneIndex * width;
+  clearProgrammaticScroll();
+  if (smooth && Math.abs(dom.track.scrollLeft - targetLeft) > 4) {
+    programmaticScroll = {
+      pane: paneIndex,
+      targetLeft,
+      timer: setTimeout(clearProgrammaticScroll, 650)
+    };
+  }
   dom.track.scrollTo({
-    left: paneIndex * width,
+    left: targetLeft,
     behavior: smooth ? 'smooth' : 'auto'
-  });
-  const patient = getActivePatient();
-  const evalResult = evaluateDifferentials(patient, appState.sortBy);
-  dom.header.innerHTML = renderTopHeader({
-    patient,
-    patients: appState.patients,
-    counts: evalResult.counts,
-    phys: evalResult.phys,
-    activePane: appState.activePane
   });
 }
 
@@ -836,26 +866,33 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-// Sync horizontal scroll-snap swipe position with tab indicator
-let scrollRaf = null;
+// Sync horizontal scroll-snap swipe position with tab indicator without flickering during smooth tab transitions
+dom.track.addEventListener('pointerdown', clearProgrammaticScroll, { passive: true });
+dom.track.addEventListener('touchstart', clearProgrammaticScroll, { passive: true });
+dom.track.addEventListener('scrollend', clearProgrammaticScroll, { passive: true });
+
 dom.track.addEventListener('scroll', () => {
   if (scrollRaf) cancelAnimationFrame(scrollRaf);
   scrollRaf = requestAnimationFrame(() => {
+    if (programmaticScroll) {
+      if (Math.abs(dom.track.scrollLeft - programmaticScroll.targetLeft) <= 4) {
+        clearProgrammaticScroll();
+      } else {
+        return;
+      }
+    }
     const width = dom.track.clientWidth || 1;
     const nextPane = dom.track.scrollLeft >= width * 0.5 ? 1 : 0;
     if (nextPane !== appState.activePane) {
       appState.activePane = nextPane;
-      const patient = getActivePatient();
-      const evalResult = evaluateDifferentials(patient, appState.sortBy);
-      dom.header.innerHTML = renderTopHeader({
-        patient,
-        patients: appState.patients,
-        counts: evalResult.counts,
-        phys: evalResult.phys,
-        activePane: appState.activePane
-      });
+      syncActivePaneTabs(nextPane);
     }
   });
+});
+
+// Prevent iOS Safari pinch gestures from zooming the PWA viewport
+['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+  document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
 });
 
 // Register offline PWA service worker

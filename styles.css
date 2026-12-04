@@ -56,17 +56,27 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+  touch-action: pan-x pan-y;
 }
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
 
+/* Keep interactive inputs >=16px so mobile browsers never auto-zoom on focus */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  font-size: 16px;
+}
+
 button {
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 /* Vector SVG Icon Renderer using local assets/icons/*.svg */
@@ -289,6 +299,7 @@ button {
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -372,12 +383,12 @@ button {
 .field-compact select {
   width: 100%;
   height: 36px;
-  padding: 6px 8px;
+  padding: 4px 8px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--bg-soft);
   color: var(--text-main);
-  font-size: 0.88rem;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -449,7 +460,7 @@ select option:disabled {
   border: 2px solid var(--primary);
   background: var(--primary-soft);
   color: var(--text-main);
-  font-size: 0.95rem;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -483,12 +494,12 @@ select option:disabled {
 .symptom-search-input {
   width: 100%;
   height: 40px;
-  padding: 8px 12px;
+  padding: 6px 12px;
   border: 1.5px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--bg-soft);
   color: var(--text-main);
-  font-size: 0.86rem;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -600,12 +611,12 @@ select option:disabled {
 }
 
 .dur-custom-input {
-  min-width: 130px;
+  min-width: 150px;
   flex: 1;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
-  padding: 5px 11px;
-  font-size: 0.78rem;
+  padding: 4px 11px;
+  font-size: 16px;
   background: #ffffff;
 }
 
@@ -787,7 +798,7 @@ select option:disabled {
   width: 72px;
   border: none;
   background: transparent;
-  font-size: 0.9rem;
+  font-size: 16px;
   font-weight: 700;
   outline: none;
 }
@@ -1065,8 +1076,8 @@ select option:disabled {
   min-width: 0;
   border: 1px solid var(--border-strong);
   border-radius: 6px;
-  padding: 4px 6px;
-  font-size: 0.86rem;
+  padding: 3px 6px;
+  font-size: 16px;
   font-weight: 700;
   background: #ffffff;
 }
@@ -1794,11 +1805,12 @@ select option:disabled {
 .new-bed-fields select {
   width: 100%;
   min-width: 0;
-  height: 36px;
+  height: 38px;
   border: 1px solid #93c5fd;
   border-radius: 8px;
   padding: 4px 8px;
   background: #ffffff;
+  font-size: 16px;
   font-weight: 700;
 }
 
