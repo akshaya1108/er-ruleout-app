@@ -17,8 +17,23 @@ export function renderDDPane({ patient, evalResult, sortBy, aiState, uiState }) 
 
   return `
     <div class="pane-scroll">
-      <!-- Top Control & Sort Bar -->
+      <!-- Top Control & Summary Bar -->
       <section class="dd-summary-bar card">
+        <div class="dd-counts-row">
+          <div class="dd-count-chip is-crit">
+            <strong>${counts.critical}</strong>
+            <span>Critical</span>
+          </div>
+          <div class="dd-count-chip is-urg">
+            <strong>${counts.urgent}</strong>
+            <span>Urgent</span>
+          </div>
+          <div class="dd-count-chip is-high">
+            <strong>${counts.high}</strong>
+            <span>High Match</span>
+          </div>
+        </div>
+
         <div class="dd-toolbar">
           <div class="sort-seg" role="group" aria-label="Sort differentials">
             <button type="button" class="sort-btn ${sortBy === 'severity' ? 'is-active' : ''}" data-action="set-sort" data-sort="severity">
@@ -29,18 +44,16 @@ export function renderDDPane({ patient, evalResult, sortBy, aiState, uiState }) 
             </button>
           </div>
 
-          <div class="dd-subtoolbar">
-            <div class="likelihood-legend">
-              <span class="legend-item"><i class="dot dot-high"></i> High</span>
-              <span class="legend-item"><i class="dot dot-moderate"></i> Possible</span>
-              <span class="legend-item"><i class="dot dot-low"></i> Rule Out</span>
-            </div>
+          <button type="button" class="ai-consult-btn ${aiState.loading ? 'is-loading' : ''}" data-action="run-ai-consult" ${aiState.loading ? 'disabled' : ''}>
+            ${iconHtml('sparkles', 'icon-sm')}
+            <span>${aiState.loading ? 'Consulting...' : 'AI Consult'}</span>
+          </button>
+        </div>
 
-            <button type="button" class="ai-consult-btn ${aiState.loading ? 'is-loading' : ''}" data-action="run-ai-consult" ${aiState.loading ? 'disabled' : ''}>
-              ${iconHtml('sparkles', 'icon-sm')}
-              <span>${aiState.loading ? 'Consulting...' : 'AI Consult'}</span>
-            </button>
-          </div>
+        <div class="likelihood-legend">
+          <span class="legend-item"><i class="dot dot-high"></i> High Likelihood</span>
+          <span class="legend-item"><i class="dot dot-moderate"></i> Moderate / Possible</span>
+          <span class="legend-item"><i class="dot dot-low"></i> Low — Must Rule Out</span>
         </div>
       </section>
 
