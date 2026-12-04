@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CHIEF_COMPLAINTS } from '../src/data/clinical-options.js';
+import {
+  ABDOMEN_OPTIONS,
+  CHIEF_COMPLAINTS,
+  COMORBS_RISKS,
+  ECG_FINDINGS,
+  GENERAL_SKIN_OPTIONS,
+  NEURO_EXAM_OPTIONS,
+  PO_OPTIONS,
+  PV_OPTIONS,
+  RESP_EXAM_OPTIONS
+} from '../src/data/clinical-options.js';
 import { DISEASES } from '../src/data/diseases.js';
 import { createDefaultPatient, extractPhysiology } from '../src/engine/physiology.js';
 import { evaluateDifferentials } from '../src/engine/scorer.js';
@@ -11,7 +21,7 @@ test('Chest pain with tearing back radiation + severe HTN + pulse deficit priori
   pt.sex = 'M';
   pt.chiefComplaint = 'chest_pain';
   pt.duration = 'lt1h';
-  pt.symptoms = ['cp_tearing_back'];
+  pt.symptoms = ['cp_tearing', 'cp_radiate_back'];
   pt.vitals.bp = { bucket: null, sbp: '210', dbp: '118' };
   pt.respCvs.cvs = ['cvs_pulse_deficit'];
 
@@ -115,7 +125,7 @@ test('Unselected vitals assume normal while preserving critical chest pain safet
 test('Indian ER Hepatitis / ALF triggers strongly on icterus + RHC + hypoglycemia + altered GCS', () => {
   const pt = createDefaultPatient('Bed 7');
   pt.chiefComplaint = 'abd_pain';
-  pt.symptoms = ['abd_jaundice_dark_urine'];
+  pt.symptoms = ['abd_jaundice', 'abd_anorexia'];
   pt.general.piccle = ['pic_icterus'];
   pt.abdomen.findings = ['abd_tenderness'];
   pt.abdomen.grid = ['rhc'];
@@ -133,7 +143,7 @@ test('Indian ER Hepatitis / ALF triggers strongly on icterus + RHC + hypoglycemi
 test('Organophosphate poisoning triggers on pinpoint pupils + salivation + creps + bradycardia', () => {
   const pt = createDefaultPatient('Bed 8');
   pt.chiefComplaint = 'ams';
-  pt.symptoms = ['ams_op_salivation'];
+  pt.symptoms = ['ams_op_salivation', 'ams_pesticide'];
   pt.general.eyes = ['pup_pinpoint'];
   pt.general.skin = ['gen_diaphoresis'];
   pt.respCvs.resp = ['resp_creps'];
@@ -150,7 +160,7 @@ test('Pregnant patient with severe HTN + headache + seizure prioritizes Preeclam
   pt.sex = 'F';
   pt.pregnancy = 'pregnant';
   pt.chiefComplaint = 'headache';
-  pt.symptoms = ['ha_visual_halos'];
+  pt.symptoms = ['ha_blurred_vision'];
   pt.vitals.bp = { bucket: null, sbp: '186', dbp: '116' };
   pt.neuro.findings = ['cns_seizure'];
 
@@ -161,7 +171,21 @@ test('Pregnant patient with severe HTN + headache + seizure prioritizes Preeclam
   assert.equal(eclampsia.likelihoodTier, 'HIGH');
 });
 
-test('Every symptom option in clinical-options.js maps to at least one disease rule', () => {
+test('Ruling out a DD hides it from active results and places it into ruledOutResults', () => {
+  const pt = createDefaultPatient('Bed 10');
+  pt.chiefComplaint = 'chest_pain';
+  const before = evaluateDifferentials(pt, 'severity');
+  assert.ok(before.results.some((r) => r.id === 'acs_stemi'));
+
+  pt.ruledOutIds = ['acs_stemi'];
+  const after = evaluateDifferentials(pt, 'severity');
+  assert.equal(after.results.some((r) => r.id === 'acs_stemi'), false);
+  assert.equal(after.ruledOutResults.length, 1);
+  assert.equal(after.ruledOutResults[0].id, 'acs_stemi');
+  assert.equal(after.counts.critical, before.counts.critical - 1);
+});
+
+test('Every symptom and exam option in clinical-options.js maps to at least one disease rule', () => {
   const referencedTags = new Set();
   for (const d of DISEASES) {
     for (const s of d.signals) {
@@ -177,5 +201,14 @@ test('Every symptom option in clinical-options.js maps to at least one disease r
       }
     }
   }
+  for (const x of ECG_FINDINGS) if (!referencedTags.has(`ecg:${x.id}`)) orphans.push(`ecg:${x.id}`);
+  for (const x of GENERAL_SKIN_OPTIONS) if (!referencedTags.has(`skin:${x.id}`)) orphans.push(`skin:${x.id}`);
+  for (const x of RESP_EXAM_OPTIONS.filter((o) => !o.normal)) if (!referencedTags.has(`resp:${x.id}`)) orphans.push(`resp:${x.id}`);
+  for (const x of NEURO_EXAM_OPTIONS.filter((o) => !o.normal)) if (!referencedTags.has(`cns:${x.id}`)) orphans.push(`cns:${x.id}`);
+  for (const x of ABDOMEN_OPTIONS.filter((o) => !o.normal)) if (!referencedTags.has(`abd:${x.id}`)) orphans.push(`abd:${x.id}`);
+  for (const x of PV_OPTIONS) if (!referencedTags.has(`pv:${x.id}`)) orphans.push(`pv:${x.id}`);
+  for (const x of PO_OPTIONS) if (!referencedTags.has(`po:${x.id}`)) orphans.push(`po:${x.id}`);
+  for (const x of COMORBS_RISKS) if (!referencedTags.has(`hx:${x.id}`)) orphans.push(`hx:${x.id}`);
+
   assert.deepEqual(orphans, []);
 });

@@ -5,14 +5,15 @@ export const CHIEF_COMPLAINTS = [
     prioritySections: ['ecg', 'respCvs'],
     symptoms: [
       { id: 'cp_pressure', label: 'Central crushing / pressure' },
-      { id: 'cp_radiate_arm_jaw', label: 'Radiates to arm / jaw' },
-      { id: 'cp_tearing_back', label: 'Sudden tearing / radiates to back' },
-      { id: 'cp_pleuritic', label: 'Pleuritic (worse on inspiration)' },
-      { id: 'cp_exertional', label: 'Exertional / relieved by rest' },
+      { id: 'cp_radiate_arm_jaw', label: 'Radiates to arm or jaw' },
+      { id: 'cp_tearing', label: 'Sudden tearing pain' },
+      { id: 'cp_radiate_back', label: 'Radiates to back' },
+      { id: 'cp_pleuritic', label: 'Pleuritic (worse on breath)' },
+      { id: 'cp_exertional', label: 'Exertional' },
       { id: 'cp_positional', label: 'Better leaning forward' },
       { id: 'cp_reproducible', label: 'Reproducible on palpation' },
       { id: 'cp_hemoptysis', label: 'Hemoptysis' },
-      { id: 'cp_post_meal', label: 'Burning / post-meal / reflux' }
+      { id: 'cp_post_meal', label: 'Burning / acid reflux' }
     ]
   },
   {
@@ -22,14 +23,17 @@ export const CHIEF_COMPLAINTS = [
     symptoms: [
       { id: 'sob_orthopnea', label: 'Orthopnea / PND' },
       { id: 'sob_acute_sudden', label: 'Sudden onset at rest' },
-      { id: 'sob_productive_cough', label: 'Productive cough / sputum' },
-      { id: 'sob_wheeze_hx', label: 'Chest tightness / audible wheeze' },
+      { id: 'sob_productive_cough', label: 'Productive cough' },
+      { id: 'sob_chronic_tb', label: 'Chronic cough (> 2 wks)' },
+      { id: 'sob_night_sweats', label: 'Weight loss / night sweats' },
+      { id: 'sob_wheeze_hx', label: 'Audible wheeze' },
       { id: 'sob_pleuritic', label: 'Pleuritic chest pain' },
       { id: 'sob_hemoptysis', label: 'Hemoptysis' },
-      { id: 'sob_throat_tight', label: 'Throat tightness / allergen exposure' },
-      { id: 'sob_polyuria', label: 'Polyuria / polydipsia' },
-      { id: 'sob_chronic_tb', label: 'Chronic cough / weight loss / night sweats' },
-      { id: 'sob_salivation_op', label: 'Salivation / bronchorrhea / pesticide' }
+      { id: 'sob_throat_tight', label: 'Throat tightness' },
+      { id: 'sob_allergen', label: 'Recent allergen / drug / sting' },
+      { id: 'sob_polyuria', label: 'Polyuria / thirst' },
+      { id: 'sob_salivation', label: 'Excess salivation / bronchorrhea' },
+      { id: 'sob_pesticide', label: 'Pesticide exposure' }
     ]
   },
   {
@@ -39,16 +43,19 @@ export const CHIEF_COMPLAINTS = [
     symptoms: [
       { id: 'abd_sudden_severe', label: 'Sudden catastrophic onset' },
       { id: 'abd_migratory_rif', label: 'Periumbilical migrating to RIF' },
-      { id: 'abd_post_fatty', label: 'Post-prandial / fatty food' },
+      { id: 'abd_post_fatty', label: 'Worse after fatty meal' },
       { id: 'abd_radiate_back', label: 'Radiates to back' },
       { id: 'abd_colicky_groin', label: 'Loin-to-groin colicky' },
-      { id: 'abd_bilious_vomit', label: 'Bilious vomiting / obstipation' },
-      { id: 'abd_missed_menses', label: 'Amenorrhea / missed period' },
-      { id: 'abd_loose_stools', label: 'Watery / bloody diarrhea' },
-      { id: 'abd_dysuria', label: 'Dysuria / urinary frequency' },
-      { id: 'abd_jaundice_dark_urine', label: 'Jaundice / dark urine / anorexia' },
-      { id: 'abd_urinary_retention', label: 'Unable to pass urine / suprapubic fullness' },
-      { id: 'abd_scrotal_groin', label: 'Scrotal / groin pain' }
+      { id: 'abd_vomit', label: 'Persistent / bilious vomiting' },
+      { id: 'abd_obstipation', label: 'Unable to pass flatus / stool' },
+      { id: 'abd_missed_menses', label: 'Missed period (amenorrhea)' },
+      { id: 'abd_watery_diarrhea', label: 'Watery diarrhea' },
+      { id: 'abd_bloody_diarrhea', label: 'Bloody diarrhea' },
+      { id: 'abd_dysuria', label: 'Dysuria / frequency' },
+      { id: 'abd_urinary_retention', label: 'Unable to pass urine' },
+      { id: 'abd_jaundice', label: 'Jaundice / dark urine' },
+      { id: 'abd_anorexia', label: 'Anorexia / nausea' },
+      { id: 'abd_scrotal_groin', label: 'Scrotal or groin pain' }
     ]
   },
   {
@@ -57,15 +64,18 @@ export const CHIEF_COMPLAINTS = [
     prioritySections: ['neuro', 'vbgAbg'],
     symptoms: [
       { id: 'ams_sudden', label: 'Sudden onset' },
-      { id: 'ams_gradual', label: 'Gradual / progressive over days' },
+      { id: 'ams_gradual', label: 'Gradual over days' },
       { id: 'ams_fluctuating', label: 'Fluctuating / delirious' },
-      { id: 'ams_substance', label: 'Suspected pill / toxin ingestion' },
-      { id: 'ams_op_salivation', label: 'Salivation / garlic odor / pesticide' },
-      { id: 'ams_alcohol_cessation', label: 'Recent alcohol cessation / tremulous' },
-      { id: 'ams_polyuria', label: 'Polyuria / fruity breath' },
-      { id: 'ams_headache_vomit', label: 'Preceding headache / vomiting' },
-      { id: 'ams_missed_dialysis', label: 'Missed dialysis / oliguria' },
-      { id: 'ams_heat_exertion', label: 'Heat wave / outdoor exertion' }
+      { id: 'ams_headache', label: 'Headache' },
+      { id: 'ams_vomit', label: 'Vomiting' },
+      { id: 'ams_substance', label: 'Pill / sedative ingestion' },
+      { id: 'ams_op_salivation', label: 'Excess salivation / garlic odor' },
+      { id: 'ams_pesticide', label: 'Pesticide ingestion' },
+      { id: 'ams_alcohol_cessation', label: 'Alcohol cessation / tremor' },
+      { id: 'ams_polyuria', label: 'Polyuria / thirst' },
+      { id: 'ams_missed_dialysis', label: 'Missed dialysis' },
+      { id: 'ams_oliguria', label: 'Oliguria / anuria' },
+      { id: 'ams_heat_exertion', label: 'Heat wave / exertion' }
     ]
   },
   {
@@ -74,15 +84,23 @@ export const CHIEF_COMPLAINTS = [
     prioritySections: ['respCvs', 'general'],
     symptoms: [
       { id: 'fev_rigors', label: 'Chills / rigors' },
-      { id: 'fev_cough', label: 'Cough / purulent sputum' },
-      { id: 'fev_chronic_cough', label: 'Cough > 2 wks / weight loss / night sweats' },
-      { id: 'fev_dysuria', label: 'Dysuria / flank pain' },
-      { id: 'fev_neck_headache', label: 'Headache / photophobia' },
-      { id: 'fev_myalgia_retro', label: 'Severe myalgia / retro-orbital pain' },
-      { id: 'fev_eschar_conjunctiva', label: 'Eschar / red eyes / calf pain' },
-      { id: 'fev_jaundice_ruq', label: 'Jaundice / dark urine / RUQ pain' },
-      { id: 'fev_wound_pain', label: 'Rapidly spreading skin pain / wound' },
-      { id: 'fev_diarrhea', label: 'Profuse diarrhea / abd cramps' }
+      { id: 'fev_cough', label: 'Acute cough / sputum' },
+      { id: 'fev_chronic_cough', label: 'Chronic cough (> 2 wks)' },
+      { id: 'fev_night_sweats', label: 'Night sweats / weight loss' },
+      { id: 'fev_dysuria', label: 'Dysuria' },
+      { id: 'fev_flank_pain', label: 'Flank pain' },
+      { id: 'fev_headache', label: 'Headache' },
+      { id: 'fev_photophobia', label: 'Photophobia' },
+      { id: 'fev_myalgia', label: 'Severe myalgia' },
+      { id: 'fev_retro_orbital', label: 'Retro-orbital pain' },
+      { id: 'fev_eschar', label: 'Eschar (dark scab)' },
+      { id: 'fev_red_eyes', label: 'Red eyes (conjunctival)' },
+      { id: 'fev_calf_pain', label: 'Calf pain' },
+      { id: 'fev_jaundice', label: 'Jaundice / dark urine' },
+      { id: 'fev_ruq_pain', label: 'RUQ pain' },
+      { id: 'fev_wound_pain', label: 'Spreading skin / wound pain' },
+      { id: 'fev_diarrhea', label: 'Diarrhea' },
+      { id: 'fev_abd_cramps', label: 'Abdominal cramps' }
     ]
   },
   {
@@ -92,11 +110,15 @@ export const CHIEF_COMPLAINTS = [
     symptoms: [
       { id: 'ha_thunderclap', label: 'Thunderclap (peak < 1 min)' },
       { id: 'ha_worst_life', label: 'Worst headache of life' },
-      { id: 'ha_photophobia', label: 'Photophobia / neck pain' },
-      { id: 'ha_visual_halos', label: 'Blurred vision / colored halos / scotoma' },
-      { id: 'ha_unilateral_pulsatile', label: 'Unilateral throbbing + nausea' },
-      { id: 'ha_early_morning', label: 'Worse lying down / projectile vomit' },
-      { id: 'ha_trauma', label: 'Recent head trauma / fall' }
+      { id: 'ha_photophobia', label: 'Photophobia' },
+      { id: 'ha_neck_pain', label: 'Neck pain / stiffness' },
+      { id: 'ha_blurred_vision', label: 'Blurred vision / scotoma' },
+      { id: 'ha_halos', label: 'Colored halos around lights' },
+      { id: 'ha_unilateral_pulsatile', label: 'Unilateral throbbing' },
+      { id: 'ha_nausea_vomit', label: 'Nausea / vomiting' },
+      { id: 'ha_projectile_vomit', label: 'Projectile vomiting' },
+      { id: 'ha_worse_lying', label: 'Worse lying down / morning' },
+      { id: 'ha_trauma', label: 'Recent head trauma' }
     ]
   },
   {
@@ -107,11 +129,14 @@ export const CHIEF_COMPLAINTS = [
       { id: 'syn_exertional', label: 'During exertion' },
       { id: 'syn_no_prodrome', label: 'Sudden without prodrome' },
       { id: 'syn_palpitations', label: 'Preceding palpitations' },
-      { id: 'syn_prodrome_vagal', label: 'Warmth / nausea / prolonged standing' },
-      { id: 'syn_postural', label: 'On standing up quickly' },
-      { id: 'syn_melena_bleed', label: 'Black stools / heavy bleeding' },
-      { id: 'syn_chest_sob', label: 'Associated chest pain or SOB' },
-      { id: 'syn_tongue_bite', label: 'Witnessed convulsions / post-ictal' }
+      { id: 'syn_prodrome_vagal', label: 'Warmth / nausea prodrome' },
+      { id: 'syn_postural', label: 'On standing up' },
+      { id: 'syn_melena', label: 'Black tarry stools' },
+      { id: 'syn_bleed', label: 'Heavy PV or PR bleeding' },
+      { id: 'syn_chest_pain', label: 'Chest pain' },
+      { id: 'syn_sob', label: 'Shortness of breath' },
+      { id: 'syn_convulsions', label: 'Witnessed convulsions' },
+      { id: 'syn_post_ictal', label: 'Post-ictal confusion' }
     ]
   },
   {
@@ -119,14 +144,22 @@ export const CHIEF_COMPLAINTS = [
     label: 'Focal Weakness / Stroke Symptoms',
     prioritySections: ['neuro', 'ecg'],
     symptoms: [
-      { id: 'nd_sudden', label: 'Sudden onset (< 4.5 hrs / wake-up)' },
-      { id: 'nd_face_arm_speech', label: 'Facial droop / arm drift / slurred speech' },
-      { id: 'nd_severe_headache', label: 'Severe headache + vomiting' },
-      { id: 'nd_seizure_prior', label: 'Followed a witnessed seizure' },
-      { id: 'nd_back_pain_saddle', label: 'Severe back pain + saddle numbness / urinary retention' },
-      { id: 'nd_vertigo_diplopia', label: 'Vertigo / diplopia / dysphagia' },
-      { id: 'nd_ptosis_bite', label: 'Ptosis / bulbar palsy / snakebite' },
-      { id: 'nd_ear_pain_lmn', label: 'Isolated forehead + lower face weakness' }
+      { id: 'nd_sudden', label: 'Sudden onset (< 4.5 hrs)' },
+      { id: 'nd_facial_droop', label: 'Facial droop' },
+      { id: 'nd_limb_weakness', label: 'Arm or leg weakness' },
+      { id: 'nd_speech', label: 'Slurred speech / aphasia' },
+      { id: 'nd_severe_headache', label: 'Severe headache' },
+      { id: 'nd_vomiting', label: 'Vomiting' },
+      { id: 'nd_seizure_prior', label: 'Followed a seizure' },
+      { id: 'nd_back_pain', label: 'Severe back pain' },
+      { id: 'nd_saddle', label: 'Saddle numbness' },
+      { id: 'nd_urinary_retention', label: 'Urinary retention' },
+      { id: 'nd_vertigo', label: 'Vertigo / ataxia' },
+      { id: 'nd_diplopia', label: 'Diplopia' },
+      { id: 'nd_dysphagia', label: 'Dysphagia' },
+      { id: 'nd_ptosis', label: 'Drooping eyelids (ptosis)' },
+      { id: 'nd_snakebite', label: 'Recent snakebite' },
+      { id: 'nd_forehead_lmn', label: 'Isolated forehead + face paralysis' }
     ]
   },
   {
@@ -134,13 +167,14 @@ export const CHIEF_COMPLAINTS = [
     label: 'Palpitations / Arrhythmia',
     prioritySections: ['ecg', 'respCvs'],
     symptoms: [
-      { id: 'palp_sudden_regular', label: 'Sudden on/off rapid regular pounding' },
+      { id: 'palp_sudden_regular', label: 'Sudden rapid regular pounding' },
       { id: 'palp_irregular', label: 'Irregular / chaotic beats' },
-      { id: 'palp_chest_pain', label: 'Associated chest pain' },
+      { id: 'palp_chest_pain', label: 'Chest pain' },
       { id: 'palp_dizzy_syncope', label: 'Dizziness / near-syncope' },
-      { id: 'palp_weight_tremor', label: 'Heat intolerance / weight loss / tremor' },
-      { id: 'palp_missed_dialysis', label: 'Missed dialysis / oliguria' },
-      { id: 'palp_stimulant', label: 'Caffeine / stimulant / decongestant use' }
+      { id: 'palp_tremor_heat', label: 'Heat intolerance / tremor' },
+      { id: 'palp_missed_dialysis', label: 'Missed dialysis' },
+      { id: 'palp_oliguria', label: 'Oliguria' },
+      { id: 'palp_stimulant', label: 'Caffeine / stimulant use' }
     ]
   },
   {
@@ -148,15 +182,16 @@ export const CHIEF_COMPLAINTS = [
     label: 'GI Bleed (Hematemesis / Melena / PR)',
     prioritySections: ['pvPrPo', 'abdomen'],
     symptoms: [
-      { id: 'gib_hematemesis', label: 'Frank hematemesis / coffee-ground' },
+      { id: 'gib_hematemesis', label: 'Frank hematemesis' },
+      { id: 'gib_coffee_ground', label: 'Coffee-ground emesis' },
       { id: 'gib_melena', label: 'Black tarry stools (melena)' },
       { id: 'gib_bright_pr', label: 'Bright red blood per rectum' },
-      { id: 'gib_retching_first', label: 'Forceful retching before bleeding' },
-      { id: 'gib_nsaid', label: 'NSAID / steroid / PPI-naïve' },
+      { id: 'gib_retching_first', label: 'Forceful retching before bleed' },
+      { id: 'gib_nsaid', label: 'NSAID / steroid use' },
       { id: 'gib_cirrhosis', label: 'Known liver disease / varices' },
-      { id: 'gib_painless_mass', label: 'Painless bleeding / straining' },
+      { id: 'gib_painless_mass', label: 'Painless outlet bleeding' },
       { id: 'gib_dizzy', label: 'Dizziness / orthostasis' },
-      { id: 'gib_caustic', label: 'Acid / corrosive / caustic ingestion' }
+      { id: 'gib_caustic', label: 'Acid / corrosive ingestion' }
     ]
   },
   {
@@ -164,12 +199,15 @@ export const CHIEF_COMPLAINTS = [
     label: 'Trauma / Acute Hemorrhage',
     prioritySections: ['respCvs', 'abdomen'],
     symptoms: [
-      { id: 'tr_blunt_abd', label: 'Blunt abdominal / handlebar / seatbelt injury' },
-      { id: 'tr_chest_impact', label: 'Chest impact / penetrating chest wound' },
-      { id: 'tr_head_loc', label: 'Head trauma / loss of consciousness / lucid interval' },
-      { id: 'tr_pelvis_longbone', label: 'Pelvic pain / femur deformity' },
+      { id: 'tr_blunt_abd', label: 'Blunt abdominal injury' },
+      { id: 'tr_chest_impact', label: 'Chest impact / penetrating wound' },
+      { id: 'tr_head_injury', label: 'Head trauma' },
+      { id: 'tr_loc', label: 'Loss of consciousness / lucid interval' },
+      { id: 'tr_pelvis', label: 'Pelvic pain' },
+      { id: 'tr_longbone', label: 'Femur / long-bone deformity' },
       { id: 'tr_visible_bleed', label: 'Major external blood loss' },
-      { id: 'tr_neck_spine', label: 'Midline neck / back pain' }
+      { id: 'tr_neck_pain', label: 'Midline neck pain' },
+      { id: 'tr_back_pain', label: 'Midline back pain' }
     ]
   },
   {
@@ -177,12 +215,13 @@ export const CHIEF_COMPLAINTS = [
     label: 'Vomiting / Diarrhea',
     prioritySections: ['abdomen', 'vbgAbg'],
     symptoms: [
-      { id: 'vd_food_sick', label: 'Acute watery diarrhea / sick contacts' },
+      { id: 'vd_watery', label: 'Watery diarrhea' },
       { id: 'vd_bloody_stool', label: 'Bloody / mucoid diarrhea' },
-      { id: 'vd_obstipation', label: 'Unable to pass flatus / feculent vomit' },
+      { id: 'vd_obstipation', label: 'Unable to pass flatus / stool' },
+      { id: 'vd_bilious_vomit', label: 'Bilious / feculent vomit' },
       { id: 'vd_epigastric_back', label: 'Severe epigastric pain to back' },
       { id: 'vd_polyuria_thirst', label: 'Polyuria / extreme thirst' },
-      { id: 'vd_early_morning', label: 'Projectile vomiting without nausea' },
+      { id: 'vd_projectile', label: 'Projectile vomiting without nausea' },
       { id: 'vd_oliguria', label: 'Minimal urine output' }
     ]
   },
@@ -191,12 +230,13 @@ export const CHIEF_COMPLAINTS = [
     label: 'Acute Rash / Swelling / Anaphylaxis',
     prioritySections: ['general', 'pvPrPo'],
     symptoms: [
-      { id: 'ra_rapid_allergen', label: 'Minutes–hours after drug / food / sting' },
-      { id: 'ra_wheeze_stridor', label: 'Wheeze / hoarse voice / throat tight' },
-      { id: 'ra_hives', label: 'Generalized urticaria / pruritus' },
-      { id: 'ra_nonblanching', label: 'Non-blanching petechiae / purpura' },
-      { id: 'ra_pain_disprop', label: 'Pain out of proportion to erythema' },
-      { id: 'ra_eschar_febrile', label: 'Eschar / febrile tropical rash' }
+      { id: 'ra_rapid_allergen', label: 'After drug / food / sting' },
+      { id: 'ra_wheeze', label: 'Wheeze' },
+      { id: 'ra_throat_tight', label: 'Hoarse voice / throat tight' },
+      { id: 'ra_hives', label: 'Generalized urticaria / itching' },
+      { id: 'ra_nonblanching', label: 'Non-blanching petechiae' },
+      { id: 'ra_pain_disprop', label: 'Pain out of proportion' },
+      { id: 'ra_eschar_febrile', label: 'Eschar / tropical fever rash' }
     ]
   },
   {
@@ -204,12 +244,15 @@ export const CHIEF_COMPLAINTS = [
     label: 'Flank / Acute Back Pain',
     prioritySections: ['abdomen', 'neuro'],
     symptoms: [
-      { id: 'fb_colicky_groin', label: 'Severe colicky radiating to groin' },
+      { id: 'fb_colicky_groin', label: 'Colicky radiating to groin' },
       { id: 'fb_hematuria', label: 'Visible hematuria' },
-      { id: 'fb_fever_dysuria', label: 'Fever / chills / dysuria' },
+      { id: 'fb_fever', label: 'Fever / chills' },
+      { id: 'fb_dysuria', label: 'Dysuria' },
       { id: 'fb_tearing_sudden', label: 'Sudden maximal tearing pain' },
-      { id: 'fb_saddle_bowel', label: 'Saddle anesthesia / urinary retention / leg weakness' },
-      { id: 'fb_mechanical', label: 'Worse on movement / after lifting' }
+      { id: 'fb_saddle', label: 'Saddle numbness' },
+      { id: 'fb_urinary_retention', label: 'Urinary retention' },
+      { id: 'fb_leg_weakness', label: 'Leg weakness' },
+      { id: 'fb_mechanical', label: 'Worse on movement / lifting' }
     ]
   },
   {
@@ -217,13 +260,17 @@ export const CHIEF_COMPLAINTS = [
     label: 'Limb Pain / Swelling / Cold Limb',
     prioritySections: ['respCvs', 'general'],
     symptoms: [
-      { id: 'lp_unilateral_swell', label: 'Unilateral calf / thigh swelling' },
-      { id: 'lp_cold_pale_pulseless', label: 'Sudden pale / cold / pulseless / paresthesia' },
-      { id: 'lp_warm_erythema', label: 'Warm spreading erythema' },
-      { id: 'lp_pain_disprop', label: 'Severe pain out of proportion + crepitus / tense' },
-      { id: 'lp_single_joint', label: 'Hot swollen single joint (cannot bear weight)' },
-      { id: 'lp_sob_chest', label: 'Associated dyspnea / pleuritic pain' },
-      { id: 'lp_snake_bite', label: 'Snakebite / fang marks / local bleed' }
+      { id: 'lp_unilateral_swell', label: 'Unilateral leg / thigh swelling' },
+      { id: 'lp_cold_pale', label: 'Pale / cold limb' },
+      { id: 'lp_paresthesia', label: 'Limb numbness / paresthesia' },
+      { id: 'lp_warm_erythema', label: 'Warm spreading redness' },
+      { id: 'lp_pain_disprop', label: 'Pain out of proportion' },
+      { id: 'lp_crepitus', label: 'Subcutaneous crepitus / tense' },
+      { id: 'lp_single_joint', label: 'Hot swollen single joint' },
+      { id: 'lp_sob', label: 'Dyspnea' },
+      { id: 'lp_pleuritic', label: 'Pleuritic chest pain' },
+      { id: 'lp_snake_bite', label: 'Snakebite / fang marks' },
+      { id: 'lp_local_bleed', label: 'Active local bleeding' }
     ]
   }
 ];
@@ -352,7 +399,8 @@ export const ECG_FINDINGS = [
   { id: 'ecg_ste', label: 'ST Elevation' },
   { id: 'ecg_std_tinv', label: 'ST Depression / T-Inv' },
   { id: 'ecg_s1q3t3', label: 'S1Q3T3 / RBBB' },
-  { id: 'ecg_peaked_t', label: 'Peaked T / Wide QRS' },
+  { id: 'ecg_peaked_t', label: 'Peaked T Waves' },
+  { id: 'ecg_wide_qrs', label: 'Wide QRS' },
   { id: 'ecg_long_qt', label: 'Prolonged QTc' },
   { id: 'ecg_low_volt', label: 'Low Voltage / Alternans' }
 ];
@@ -363,7 +411,7 @@ export const PICCLE_OPTIONS = [
   { id: 'pic_cyanosis', label: 'Cyanosis' },
   { id: 'pic_clubbing', label: 'Clubbing' },
   { id: 'pic_lymph', label: 'Lymphadenopathy' },
-  { id: 'pic_edema', label: 'Edema (Pedal / General)' }
+  { id: 'pic_edema', label: 'Edema' }
 ];
 
 export const EYE_PUPIL_OPTIONS = [
@@ -380,9 +428,10 @@ export const GENERAL_SKIN_OPTIONS = [
   { id: 'gen_diaphoresis', label: 'Diaphoretic / Cold Clammy' },
   { id: 'gen_warm_flushed', label: 'Warm / Flushed' },
   { id: 'gen_petechiae', label: 'Petechiae / Purpura' },
-  { id: 'gen_urticaria', label: 'Urticaria / Angioedema' },
-  { id: 'gen_stridor', label: 'Stridor / Airway Threat' },
-  { id: 'gen_dehydrated', label: 'Dry Mucosa / Poor Turgor' }
+  { id: 'gen_urticaria', label: 'Urticaria' },
+  { id: 'gen_angioedema', label: 'Angioedema' },
+  { id: 'gen_stridor', label: 'Stridor' },
+  { id: 'gen_dehydrated', label: 'Dry Mucosa / Dehydrated' }
 ];
 
 export const RESP_EXAM_OPTIONS = [
@@ -391,8 +440,10 @@ export const RESP_EXAM_OPTIONS = [
   { id: 'resp_dec_right', label: 'Decreased Air Entry (Right)' },
   { id: 'resp_creps', label: 'Crepitations / Crackles' },
   { id: 'resp_wheeze', label: 'Wheeze / Rhonchi' },
-  { id: 'resp_bronchial', label: 'Bronchial Breathing / Dullness' },
-  { id: 'resp_trach_emphys', label: 'Tracheal Shift / Subcut Emphysema' }
+  { id: 'resp_bronchial', label: 'Bronchial Breathing' },
+  { id: 'resp_dullness', label: 'Percussion Dullness' },
+  { id: 'resp_trach_shift', label: 'Tracheal Shift' },
+  { id: 'resp_subcut_emphys', label: 'Subcutaneous Emphysema' }
 ];
 
 export const CVS_EXAM_OPTIONS = [
@@ -432,10 +483,12 @@ export const GCS_M = [
 
 export const NEURO_EXAM_OPTIONS = [
   { id: 'cns_no_focal', label: 'No Focal Deficit', normal: true },
-  { id: 'cns_hemiparesis', label: 'Hemiparesis / Facial Droop' },
+  { id: 'cns_hemiparesis', label: 'Hemiparesis' },
+  { id: 'cns_facial_droop', label: 'Facial Droop' },
   { id: 'cns_aphasia', label: 'Aphasia / Dysarthria' },
   { id: 'cns_meningism', label: 'Neck Stiffness / Meningism' },
-  { id: 'cns_seizure', label: 'Active Seizure / Post-ictal' },
+  { id: 'cns_seizure', label: 'Active Seizure' },
+  { id: 'cns_post_ictal', label: 'Post-Ictal State' },
   { id: 'cns_ataxia', label: 'Ataxia / Cerebellar Signs' },
   { id: 'cns_paraplegia', label: 'B/L Leg Weakness / Sensory Level' }
 ];
@@ -443,7 +496,8 @@ export const NEURO_EXAM_OPTIONS = [
 export const ABDOMEN_OPTIONS = [
   { id: 'abd_soft', label: 'Soft & Non-Tender (Normal)', normal: true },
   { id: 'abd_tenderness', label: 'Tenderness', usesGrid: true },
-  { id: 'abd_guarding', label: 'Guarding / Rebound', usesGrid: true },
+  { id: 'abd_guarding', label: 'Guarding', usesGrid: true },
+  { id: 'abd_rebound', label: 'Rebound Tenderness', usesGrid: true },
   { id: 'abd_rigidity', label: 'Board-like Rigidity', usesGrid: true },
   { id: 'abd_mass', label: 'Palpable Mass / Organomegaly', usesGrid: true },
   { id: 'abd_bs_absent', label: 'Absent Bowel Sounds' },
@@ -451,7 +505,8 @@ export const ABDOMEN_OPTIONS = [
   { id: 'abd_murphy', label: "Murphy's Sign (+)" },
   { id: 'abd_renal_punch', label: 'Renal / CVA Tenderness' },
   { id: 'abd_hernia', label: 'Irreducible / Tender Hernia' },
-  { id: 'abd_distension', label: 'Distension / Shifting Dullness' }
+  { id: 'abd_distension', label: 'Abdominal Distension' },
+  { id: 'abd_ascites', label: 'Shifting Dullness (Ascites)' }
 ];
 
 export const ABDOMEN_9_GRID = [
@@ -468,7 +523,8 @@ export const ABDOMEN_9_GRID = [
 
 export const PV_OPTIONS = [
   { id: 'pv_bleeding', label: 'PV Bleeding' },
-  { id: 'pv_cmt', label: 'Cervical Motion / Adnexal Tenderness' },
+  { id: 'pv_cmt', label: 'Cervical Motion Tenderness' },
+  { id: 'pv_adnexal', label: 'Adnexal Tenderness / Mass' },
   { id: 'pv_discharge', label: 'Foul / Purulent Discharge' }
 ];
 
@@ -484,7 +540,8 @@ export const PO_OPTIONS = [
   { id: 'po_burns_ulcer', label: 'Oral Ulcers / Caustic Burns' },
   { id: 'po_angioedema', label: 'Tongue / Lip / Uvular Swelling' },
   { id: 'po_tongue_bite', label: 'Lateral Tongue Bite' },
-  { id: 'po_trismus_exudate', label: 'Tonsillar Exudate / Trismus' }
+  { id: 'po_trismus', label: 'Trismus' },
+  { id: 'po_exudate', label: 'Tonsillar Exudate / Uvular Shift' }
 ];
 
 export const ABG_QUICK_OPTIONS = [
@@ -517,11 +574,13 @@ export const COMORBS_RISKS = [
   { id: 'hx_hf', label: 'Heart Failure' },
   { id: 'hx_ckd', label: 'CKD / Dialysis' },
   { id: 'hx_cld', label: 'CLD / Cirrhosis' },
-  { id: 'hx_copd_asthma', label: 'COPD / Asthma' },
+  { id: 'hx_copd', label: 'COPD' },
+  { id: 'hx_asthma', label: 'Asthma' },
   { id: 'hx_malignancy', label: 'Active Malignancy' },
   { id: 'hx_immuno', label: 'Immunocompromised / Steroids' },
   { id: 'hx_anticoag', label: 'On Anticoagulants / Antiplatelets' },
-  { id: 'hx_vte_risk', label: 'Recent Surgery / Immobility / Travel' },
-  { id: 'hx_etoh_toxin', label: 'Alcohol / Drug / Toxin Exposure' },
+  { id: 'hx_vte_risk', label: 'Recent Surgery / Immobility' },
+  { id: 'hx_etoh', label: 'Alcohol Use' },
+  { id: 'hx_toxin', label: 'Drug / Pesticide / Toxin Exposure' },
   { id: 'hx_trauma', label: 'Recent Trauma / Head Injury' }
 ];

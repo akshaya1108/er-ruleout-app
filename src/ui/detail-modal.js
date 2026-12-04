@@ -87,6 +87,20 @@ export function renderDiseaseModal({ disease, patient }) {
               ${renderChecklist(disease.tests?.ancillary || [], 'anc')}
             </div>
           </section>
+
+          <div class="modal-footer-actions">
+            ${
+              disease.isRuledOut
+                ? `<button type="button" class="primary-btn full-width" data-action="restore-dd-modal" data-disease-id="${escHtml(disease.id)}">
+                     ${iconHtml('rotate-ccw', 'icon-sm')}
+                     <span>Restore to Active Differentials</span>
+                   </button>`
+                : `<button type="button" class="rule-out-modal-btn full-width" data-action="rule-out-dd-modal" data-disease-id="${escHtml(disease.id)}">
+                     ${iconHtml('circle-check', 'icon-sm')}
+                     <span>Mark as Ruled Out & Hide from List</span>
+                   </button>`
+            }
+          </div>
         </div>
       </div>
     </div>

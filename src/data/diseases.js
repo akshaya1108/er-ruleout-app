@@ -11,7 +11,8 @@ export const DISEASES = [
       { tag: 'sym:cp_pressure', weight: 18, label: 'Central crushing pain' },
       { tag: 'sym:cp_radiate_arm_jaw', weight: 16, label: 'Arm / jaw radiation' },
       { tag: 'sym:cp_exertional', weight: 10, label: 'Exertional pain' },
-      { tag: 'sym:syn_chest_sob', weight: 12, label: 'Syncope + chest pain / SOB' },
+      { tag: 'sym:syn_chest_pain', weight: 14, label: 'Syncope + chest pain' },
+      { tag: 'sym:syn_sob', weight: 8, label: 'Syncope + dyspnea' },
       { tag: 'sym:palp_chest_pain', weight: 12, label: 'Palpitations + chest pain' },
       { tag: 'ecg:ecg_ste', weight: 42, label: 'ST Elevation on ECG', redFlag: true },
       { tag: 'ecg:ecg_std_tinv', weight: 28, label: 'ST depression / T-inversion', redFlag: true },
@@ -53,13 +54,14 @@ export const DISEASES = [
     crossCutting: false,
     basePrior: 10,
     signals: [
-      { tag: 'sym:cp_tearing_back', weight: 32, label: 'Tearing pain to back', redFlag: true },
+      { tag: 'sym:cp_tearing', weight: 26, label: 'Sudden tearing pain', redFlag: true },
+      { tag: 'sym:cp_radiate_back', weight: 18, label: 'Radiates to back' },
       { tag: 'sym:fb_tearing_sudden', weight: 28, label: 'Sudden tearing back/flank pain', redFlag: true },
       { tag: 'cvs:cvs_pulse_deficit', weight: 36, label: 'Pulse deficit / BP asymmetry', redFlag: true },
       { tag: 'bp:sev_hyper', weight: 18, label: 'Severe hypertension' },
       { tag: 'bp:any_hypo', weight: 14, label: 'Hypotension (tamponade/rupture)' },
       { tag: 'cvs:cvs_murmur', weight: 16, label: 'Early diastolic AR murmur' },
-      { tag: 'cns:cns_hemiparesis', weight: 14, label: 'Acute focal neuro deficit' },
+      { tags: ['cns:cns_hemiparesis', 'cns:cns_facial_droop'], weight: 14, label: 'Acute focal neuro deficit' },
       { tag: 'dur:lt1h', weight: 10, label: 'Abrupt maximal onset' },
       { tag: 'hx:hx_htn', weight: 12, label: 'Longstanding HTN' },
       { tag: 'pocus:pocus_pericardial', weight: 14, label: 'Pericardial effusion on POCUS' }
@@ -93,8 +95,10 @@ export const DISEASES = [
       { tag: 'sym:cp_pleuritic', weight: 18, label: 'Pleuritic chest pain' },
       { tag: 'sym:sob_pleuritic', weight: 18, label: 'SOB + pleuritic pain' },
       { tag: 'sym:sob_acute_sudden', weight: 16, label: 'Sudden dyspnea' },
+      { tag: 'sym:syn_sob', weight: 12, label: 'Syncope + SOB' },
       { tags: ['sym:cp_hemoptysis', 'sym:sob_hemoptysis'], weight: 14, label: 'Hemoptysis' },
-      { tag: 'sym:lp_sob_chest', weight: 22, label: 'Limb pain + dyspnea' },
+      { tag: 'sym:lp_sob', weight: 14, label: 'Limb pain + dyspnea' },
+      { tag: 'sym:lp_pleuritic', weight: 16, label: 'Limb pain + pleuritic pain' },
       { tag: 'cvs:cvs_calf_dvt', weight: 26, label: 'Unilateral DVT signs', redFlag: true },
       { tag: 'pocus:pocus_dvt', weight: 30, label: 'Non-compressible vein on POCUS', redFlag: true },
       { tag: 'hx:hx_vte_risk', weight: 22, label: 'Recent surgery / immobility' },
@@ -132,7 +136,8 @@ export const DISEASES = [
     crossCutting: true,
     basePrior: 10,
     signals: [
-      { tag: 'resp:resp_trach_emphys', weight: 38, label: 'Tracheal shift / subcut emphysema', redFlag: true },
+      { tag: 'resp:resp_trach_shift', weight: 32, label: 'Tracheal deviation', redFlag: true },
+      { tag: 'resp:resp_subcut_emphys', weight: 24, label: 'Subcutaneous emphysema', redFlag: true },
       { tags: ['resp:resp_dec_left', 'resp:resp_dec_right'], weight: 28, label: 'Unilateral decreased air entry', redFlag: true },
       { tag: 'pocus:pocus_no_sliding', weight: 36, label: 'Absent lung sliding on POCUS', redFlag: true },
       { tag: 'cvs:cvs_jvp', weight: 16, label: 'Raised JVP' },
@@ -141,7 +146,7 @@ export const DISEASES = [
       { tag: 'sym:cp_pleuritic', weight: 12, label: 'Sudden pleuritic pain' },
       { tag: 'sym:sob_acute_sudden', weight: 12, label: 'Sudden dyspnea' },
       { tag: 'spo2:hypoxic', weight: 14, label: 'Hypoxia' },
-      { tag: 'hx:hx_copd_asthma', weight: 10, label: 'COPD bullae risk' },
+      { tags: ['hx:hx_copd', 'hx:hx_asthma'], weight: 10, label: 'COPD / asthma bullae risk' },
       { tag: 'resp:resp_clear', weight: -20, label: 'Equal bilateral air entry' }
     ],
     summary: 'Air in the pleural space causing lung collapse; one-way valve physiology causes tension pneumothorax with mediastinal shift and obstructive arrest.',
@@ -320,7 +325,8 @@ export const DISEASES = [
     signals: [
       { tags: ['sym:sob_productive_cough', 'sym:fev_cough'], weight: 22, label: 'Productive cough' },
       { tag: 'temp:any_fever', weight: 18, label: 'Fever' },
-      { tag: 'resp:resp_bronchial', weight: 24, label: 'Bronchial breathing / dullness' },
+      { tag: 'resp:resp_bronchial', weight: 18, label: 'Bronchial breathing' },
+      { tag: 'resp:resp_dullness', weight: 14, label: 'Percussion dullness' },
       { tag: 'resp:resp_creps', weight: 18, label: 'Focal crackles' },
       { tag: 'sym:cp_pleuritic', weight: 12, label: 'Pleuritic chest pain' },
       { tag: 'spo2:hypoxic', weight: 14, label: 'Hypoxia' },
@@ -347,7 +353,8 @@ export const DISEASES = [
     crossCutting: false,
     basePrior: 15,
     signals: [
-      { tag: 'hx:hx_copd_asthma', weight: 26, label: 'Known COPD / Asthma' },
+      { tag: 'hx:hx_copd', weight: 28, label: 'Known COPD' },
+      { tag: 'hx:hx_asthma', weight: 10, label: 'Asthma / overlap history' },
       { tag: 'resp:resp_wheeze', weight: 20, label: 'Expiratory wheeze / rhonchi' },
       { tag: 'abg:abg_resp_acidosis', weight: 26, label: 'Hypercapnic resp acidosis', redFlag: true },
       { tag: 'sym:sob_productive_cough', weight: 14, label: 'Increased sputum / cough' },
@@ -374,7 +381,8 @@ export const DISEASES = [
     crossCutting: false,
     basePrior: 16,
     signals: [
-      { tag: 'hx:hx_copd_asthma', weight: 24, label: 'Asthma history' },
+      { tag: 'hx:hx_asthma', weight: 28, label: 'Known Asthma' },
+      { tag: 'hx:hx_copd', weight: 10, label: 'Airways disease history' },
       { tag: 'sym:sob_wheeze_hx', weight: 22, label: 'Wheeze / chest tightness' },
       { tag: 'resp:resp_wheeze', weight: 22, label: 'Diffuse wheeze' },
       { tag: 'rr:sev_tachy', weight: 14, label: 'Severe tachypnea' },
@@ -403,13 +411,15 @@ export const DISEASES = [
     crossCutting: true,
     basePrior: 18,
     signals: [
-      { tag: 'sym:ra_rapid_allergen', weight: 28, label: 'Rapid onset post-allergen', redFlag: true },
+      { tags: ['sym:ra_rapid_allergen', 'sym:sob_allergen'], weight: 28, label: 'Rapid onset post-allergen', redFlag: true },
       { tag: 'skin:gen_stridor', weight: 32, label: 'Stridor / airway threat', redFlag: true },
       { tag: 'po:po_angioedema', weight: 30, label: 'Tongue / lip / uvular swelling', redFlag: true },
-      { tag: 'skin:gen_urticaria', weight: 22, label: 'Urticaria / angioedema' },
+      { tag: 'skin:gen_angioedema', weight: 26, label: 'Angioedema', redFlag: true },
+      { tag: 'skin:gen_urticaria', weight: 22, label: 'Urticaria' },
       { tag: 'sym:ra_hives', weight: 20, label: 'Generalized hives' },
-      { tag: 'sym:ra_wheeze_stridor', weight: 24, label: 'Wheeze / throat tightness' },
-      { tag: 'sym:sob_throat_tight', weight: 22, label: 'Throat tightness / allergen' },
+      { tag: 'sym:ra_wheeze', weight: 16, label: 'Wheeze' },
+      { tag: 'sym:ra_throat_tight', weight: 24, label: 'Throat tight / hoarse voice', redFlag: true },
+      { tag: 'sym:sob_throat_tight', weight: 22, label: 'Throat tightness' },
       { tag: 'bp:any_hypo', weight: 18, label: 'Distributive shock' },
       { tag: 'resp:resp_wheeze', weight: 14, label: 'Bronchospasm' }
     ],
@@ -439,7 +449,8 @@ export const DISEASES = [
       { tag: 'demo:preg_possible', weight: 24, label: 'Chance of pregnancy / Pregnant', redFlag: true },
       { tag: 'sym:abd_missed_menses', weight: 22, label: 'Amenorrhea / missed menses' },
       { tag: 'pv:pv_bleeding', weight: 18, label: 'PV bleeding' },
-      { tag: 'pv:pv_cmt', weight: 26, label: 'Cervical motion / adnexal tenderness', redFlag: true },
+      { tag: 'sym:syn_bleed', weight: 16, label: 'Heavy PV/PR bleeding' },
+      { tags: ['pv:pv_cmt', 'pv:pv_adnexal'], weight: 26, label: 'Cervical motion / adnexal tenderness', redFlag: true },
       { tag: 'pocus:pocus_fast_pos', weight: 28, label: 'FAST free fluid (+)', redFlag: true },
       { tags: ['grid:rif', 'grid:lif', 'grid:hypogastric'], weight: 16, label: 'Lower abdominal / iliac localization' },
       { tag: 'bp:any_hypo', weight: 16, label: 'Hemorrhagic shock' },
@@ -559,7 +570,7 @@ export const DISEASES = [
     signals: [
       { tag: 'grid:rif', weight: 28, label: 'RIF localization', redFlag: true },
       { tag: 'sym:abd_migratory_rif', weight: 24, label: 'Periumbilical → RIF migration' },
-      { tag: 'abd:abd_guarding', weight: 16, label: 'Localized guarding / rebound' },
+      { tags: ['abd:abd_guarding', 'abd:abd_rebound'], weight: 18, label: 'Localized guarding / rebound' },
       { tag: 'abd:abd_tenderness', weight: 12, label: 'Tenderness' },
       { tag: 'temp:any_fever', weight: 10, label: 'Low-grade fever' },
       { tag: 'demo:young', weight: 8, label: 'Young adult' }
@@ -588,7 +599,9 @@ export const DISEASES = [
       { tag: 'grid:rhc', weight: 24, label: 'RHC localization' },
       { tag: 'pocus:pocus_gallbladder', weight: 28, label: 'Gallstones / wall thickening on POCUS' },
       { tag: 'sym:abd_post_fatty', weight: 16, label: 'Post-fatty meal pain' },
-      { tag: 'sym:fev_jaundice_ruq', weight: 28, label: 'Charcot triad (Fever + Jaundice + RUQ)', redFlag: true },
+      { tag: 'sym:fev_ruq_pain', weight: 16, label: 'RUQ pain' },
+      { tag: 'sym:fev_jaundice', weight: 18, label: 'Jaundice / dark urine' },
+      { tag: 'sym:abd_anorexia', weight: 8, label: 'Anorexia / nausea' },
       { tag: 'pic:pic_icterus', weight: 18, label: 'Icterus (cholangitis concern)' },
       { tag: 'temp:any_fever', weight: 12, label: 'Fever' }
     ],
@@ -614,7 +627,9 @@ export const DISEASES = [
     signals: [
       { tag: 'grid:epigastric', weight: 22, label: 'Epigastric localization' },
       { tags: ['sym:abd_radiate_back', 'sym:vd_epigastric_back'], weight: 24, label: 'Epigastric pain radiating to back' },
-      { tag: 'hx:hx_etoh_toxin', weight: 18, label: 'Alcohol exposure' },
+      { tag: 'hx:hx_etoh', weight: 18, label: 'Alcohol use' },
+      { tag: 'sym:abd_vomit', weight: 10, label: 'Persistent vomiting' },
+      { tag: 'sym:abd_anorexia', weight: 8, label: 'Anorexia / nausea' },
       { tag: 'pocus:pocus_gallbladder', weight: 14, label: 'Gallstones on POCUS' },
       { tag: 'abd:abd_tenderness', weight: 10, label: 'Epigastric tenderness' },
       { tag: 'hr:any_tachy', weight: 8, label: 'Third-spacing tachycardia' }
@@ -639,7 +654,8 @@ export const DISEASES = [
     crossCutting: false,
     basePrior: 14,
     signals: [
-      { tags: ['sym:abd_bilious_vomit', 'sym:vd_obstipation'], weight: 28, label: 'Bilious vomit / obstipation', redFlag: true },
+      { tags: ['sym:abd_obstipation', 'sym:vd_obstipation'], weight: 26, label: 'Unable to pass flatus / stool', redFlag: true },
+      { tags: ['sym:abd_vomit', 'sym:vd_bilious_vomit'], weight: 22, label: 'Bilious / persistent vomiting', redFlag: true },
       { tag: 'abd:abd_hernia', weight: 28, label: 'Irreducible / tender hernia', redFlag: true },
       { tag: 'abd:abd_distension', weight: 20, label: 'Abdominal distension' },
       { tag: 'abd:abd_bs_hyper', weight: 16, label: 'High-pitched / hyperactive bowel sounds' },
@@ -695,8 +711,9 @@ export const DISEASES = [
     crossCutting: false,
     basePrior: 13,
     signals: [
-      { tags: ['sym:vd_food_sick', 'sym:abd_loose_stools', 'sym:fev_diarrhea'], weight: 22, label: 'Acute diarrhea / sick contact' },
-      { tag: 'sym:vd_bloody_stool', weight: 16, label: 'Bloody diarrhea' },
+      { tags: ['sym:vd_watery', 'sym:abd_watery_diarrhea', 'sym:fev_diarrhea'], weight: 22, label: 'Watery diarrhea' },
+      { tags: ['sym:vd_bloody_stool', 'sym:abd_bloody_diarrhea'], weight: 18, label: 'Bloody / mucoid diarrhea' },
+      { tag: 'sym:fev_abd_cramps', weight: 12, label: 'Abdominal cramps' },
       { tag: 'skin:gen_dehydrated', weight: 10, label: 'Dehydration' },
       { tag: 'abd:abd_bs_hyper', weight: 10, label: 'Hyperactive bowel sounds' },
       { tag: 'abd:abd_peritonism', weight: -20, label: 'Peritonism argues against simple AGE' }
@@ -722,7 +739,7 @@ export const DISEASES = [
     requiresFemale: true,
     basePrior: 10,
     signals: [
-      { tag: 'pv:pv_cmt', weight: 26, label: 'Cervical motion / adnexal tenderness', redFlag: true },
+      { tags: ['pv:pv_cmt', 'pv:pv_adnexal'], weight: 26, label: 'Cervical motion / adnexal tenderness', redFlag: true },
       { tag: 'pv:pv_discharge', weight: 18, label: 'Purulent vaginal discharge' },
       { tags: ['grid:rif', 'grid:lif', 'grid:hypogastric'], weight: 18, label: 'Lower quadrant / pelvic pain' },
       { tag: 'sym:abd_sudden_severe', weight: 14, label: 'Sudden unilateral pain (torsion)' },
@@ -750,9 +767,9 @@ export const DISEASES = [
     crossCutting: true,
     basePrior: 18,
     signals: [
-      { tags: ['sym:gib_hematemesis', 'po:po_hematemesis'], weight: 32, label: 'Hematemesis / coffee-ground', redFlag: true },
-      { tags: ['sym:gib_melena', 'pr:pr_melena'], weight: 26, label: 'Melena', redFlag: true },
-      { tag: 'sym:syn_melena_bleed', weight: 24, label: 'Syncope + GI bleed' },
+      { tags: ['sym:gib_hematemesis', 'sym:gib_coffee_ground', 'po:po_hematemesis'], weight: 32, label: 'Hematemesis / coffee-ground', redFlag: true },
+      { tags: ['sym:gib_melena', 'sym:syn_melena', 'pr:pr_melena'], weight: 26, label: 'Melena', redFlag: true },
+      { tag: 'sym:syn_bleed', weight: 18, label: 'Syncope + GI bleed' },
       { tag: 'sym:gib_dizzy', weight: 14, label: 'Dizziness / orthostasis' },
       { tag: 'hx:hx_cld', weight: 22, label: 'Cirrhosis / varices risk', redFlag: true },
       { tag: 'sym:gib_cirrhosis', weight: 22, label: 'Known varices / liver disease' },
@@ -821,7 +838,7 @@ export const DISEASES = [
       { tag: 'gcs:altered', weight: 12, label: 'Altered sensorium' },
       { tag: 'cns:cns_hemiparesis', weight: 10, label: 'Focal deficit (stroke mimic)' },
       { tag: 'cns:cns_seizure', weight: 10, label: 'Hypoglycemic seizure' },
-      { tag: 'hx:hx_etoh_toxin', weight: 10, label: 'Alcohol / poor intake' },
+      { tag: 'hx:hx_etoh', weight: 10, label: 'Alcohol / poor intake' },
       { tag: 'hgt:crit_high', weight: -40, label: 'High HGT excludes hypoglycemia' }
     ],
     summary: 'Critical neuroglycopenia causing coma, seizures, or focal stroke mimics; rapidly fatal or causes permanent brain injury if missed.',
@@ -874,9 +891,9 @@ export const DISEASES = [
     basePrior: 10,
     signals: [
       { tag: 'abg:abg_hyper_k', weight: 40, label: 'K⁺ ≥ 5.5 mmol/L', redFlag: true },
-      { tag: 'ecg:ecg_peaked_t', weight: 36, label: 'Peaked T waves / wide QRS', redFlag: true },
+      { tags: ['ecg:ecg_peaked_t', 'ecg:ecg_wide_qrs'], weight: 36, label: 'Peaked T waves / wide QRS', redFlag: true },
       { tag: 'hx:hx_ckd', weight: 22, label: 'CKD / Dialysis patient' },
-      { tags: ['sym:ams_missed_dialysis', 'sym:palp_missed_dialysis', 'sym:vd_oliguria'], weight: 24, label: 'Missed dialysis / oliguria' },
+      { tags: ['sym:ams_missed_dialysis', 'sym:ams_oliguria', 'sym:palp_missed_dialysis', 'sym:palp_oliguria', 'sym:vd_oliguria'], weight: 24, label: 'Missed dialysis / oliguria' },
       { tag: 'hr:any_brady', weight: 14, label: 'Bradycardia / conduction block' },
       { tag: 'rhythm:av_block', weight: 14, label: 'AV block' }
     ],
@@ -930,8 +947,9 @@ export const DISEASES = [
     signals: [
       { tag: 'eye:pup_pinpoint', weight: 34, label: 'Pinpoint pupils (miosis)', redFlag: true },
       { tag: 'rr:brady', weight: 32, label: 'Bradypnea (<10/min)', redFlag: true },
-      { tag: 'sym:ams_substance', weight: 24, label: 'Suspected pill / toxin ingestion' },
-      { tag: 'hx:hx_etoh_toxin', weight: 20, label: 'Drug / alcohol exposure' },
+      { tag: 'sym:ams_substance', weight: 24, label: 'Pill / sedative ingestion' },
+      { tags: ['hx:hx_toxin', 'hx:hx_etoh'], weight: 18, label: 'Drug / toxin / alcohol exposure' },
+      { tag: 'ecg:ecg_wide_qrs', weight: 14, label: 'Wide QRS (co-ingestant TCA/tox)' },
       { tag: 'gcs:severe', weight: 18, label: 'GCS ≤ 8' },
       { tag: 'spo2:hypoxic', weight: 14, label: 'Hypoventilation hypoxia' },
       { tag: 'abg:abg_resp_acidosis', weight: 16, label: 'Respiratory acidosis' }
@@ -957,7 +975,7 @@ export const DISEASES = [
     basePrior: 10,
     signals: [
       { tag: 'sym:ams_alcohol_cessation', weight: 34, label: 'Alcohol cessation / tremulous', redFlag: true },
-      { tag: 'hx:hx_etoh_toxin', weight: 22, label: 'Alcohol history' },
+      { tag: 'hx:hx_etoh', weight: 22, label: 'Alcohol history' },
       { tag: 'sym:ams_fluctuating', weight: 14, label: 'Fluctuating delirium' },
       { tag: 'hr:any_tachy', weight: 12, label: 'Autonomic tachycardia' },
       { tag: 'bp:any_hyper', weight: 12, label: 'Autonomic hypertension' },
@@ -1019,7 +1037,9 @@ export const DISEASES = [
     crossCutting: false,
     basePrior: 14,
     signals: [
-      { tags: ['sym:fev_dysuria', 'sym:fb_fever_dysuria', 'sym:abd_dysuria'], weight: 26, label: 'Dysuria + fever/flank pain' },
+      { tags: ['sym:fev_dysuria', 'sym:fb_dysuria', 'sym:abd_dysuria'], weight: 20, label: 'Dysuria' },
+      { tag: 'sym:fev_flank_pain', weight: 18, label: 'Flank pain' },
+      { tag: 'sym:fb_fever', weight: 16, label: 'Fever with flank pain' },
       { tag: 'abd:abd_renal_punch', weight: 24, label: 'Renal / CVA tenderness', redFlag: true },
       { tag: 'temp:any_fever', weight: 14, label: 'High fever / rigors' },
       { tag: 'sym:fev_rigors', weight: 14, label: 'Chills / rigors' },
@@ -1047,12 +1067,14 @@ export const DISEASES = [
     basePrior: 14,
     signals: [
       { tag: 'cns:cns_meningism', weight: 32, label: 'Neck stiffness / meningism', redFlag: true },
-      { tags: ['sym:fev_neck_headache', 'sym:ha_photophobia'], weight: 24, label: 'Headache + photophobia' },
+      { tags: ['sym:fev_photophobia', 'sym:ha_photophobia'], weight: 22, label: 'Photophobia', redFlag: true },
+      { tags: ['sym:fev_headache', 'sym:ams_headache'], weight: 14, label: 'Headache' },
+      { tag: 'sym:ha_neck_pain', weight: 20, label: 'Neck pain / stiffness', redFlag: true },
       { tag: 'skin:gen_petechiae', weight: 30, label: 'Non-blanching petechiae/purpura', redFlag: true },
       { tag: 'sym:ra_nonblanching', weight: 28, label: 'Non-blanching rash' },
       { tag: 'temp:any_fever', weight: 16, label: 'Fever' },
       { tag: 'gcs:altered', weight: 18, label: 'Altered consciousness' },
-      { tag: 'cns:cns_seizure', weight: 12, label: 'Seizures' }
+      { tags: ['cns:cns_seizure', 'cns:cns_post_ictal'], weight: 12, label: 'Seizures' }
     ],
     summary: 'Acute CNS infection causing rapid cerebral edema, herniation, or meningococcal septic shock.',
     stabilization: 'DO NOT delay IV antibiotics + IV Dexamethasone 10 mg for CT/LP! Give immediately after blood cultures (Ceftriaxone 2 g + Vancomycin ± Acyclovir/Ampicillin).',
@@ -1074,8 +1096,12 @@ export const DISEASES = [
     crossCutting: false,
     basePrior: 16,
     signals: [
-      { tag: 'sym:fev_myalgia_retro', weight: 26, label: 'Severe myalgia / retro-orbital pain' },
-      { tags: ['sym:fev_eschar_conjunctiva', 'sym:ra_eschar_febrile'], weight: 26, label: 'Eschar / conjunctival suffusion / calf pain', redFlag: true },
+      { tag: 'sym:fev_myalgia', weight: 18, label: 'Severe myalgia' },
+      { tag: 'sym:fev_retro_orbital', weight: 22, label: 'Retro-orbital pain' },
+      { tag: 'sym:fev_headache', weight: 12, label: 'Headache' },
+      { tags: ['sym:fev_eschar', 'sym:ra_eschar_febrile'], weight: 28, label: 'Eschar (Scrub Typhus)', redFlag: true },
+      { tag: 'sym:fev_red_eyes', weight: 16, label: 'Conjunctival suffusion (Lepto)' },
+      { tag: 'sym:fev_calf_pain', weight: 16, label: 'Calf tenderness (Lepto)' },
       { tag: 'temp:any_fever', weight: 16, label: 'High fever' },
       { tag: 'sym:fev_rigors', weight: 14, label: 'Rigors / chills' },
       { tag: 'pic:pic_icterus', weight: 14, label: 'Icterus (malaria / leptospirosis)' },
@@ -1102,7 +1128,8 @@ export const DISEASES = [
     crossCutting: true,
     basePrior: 8,
     signals: [
-      { tags: ['sym:lp_pain_disprop', 'sym:ra_pain_disprop'], weight: 36, label: 'Pain out of proportion / crepitus', redFlag: true },
+      { tags: ['sym:lp_pain_disprop', 'sym:ra_pain_disprop'], weight: 32, label: 'Pain out of proportion', redFlag: true },
+      { tag: 'sym:lp_crepitus', weight: 28, label: 'Subcutaneous crepitus / tense', redFlag: true },
       { tag: 'sym:fev_wound_pain', weight: 26, label: 'Rapidly spreading wound pain' },
       { tag: 'abg:abg_crit_lactate', weight: 18, label: 'Elevated lactate' },
       { tag: 'bp:any_hypo', weight: 16, label: 'Toxic/septic shock' },
@@ -1131,11 +1158,16 @@ export const DISEASES = [
     crossCutting: true,
     basePrior: 20,
     signals: [
-      { tag: 'cns:cns_hemiparesis', weight: 32, label: 'Hemiparesis / facial droop', redFlag: true },
+      { tag: 'cns:cns_hemiparesis', weight: 32, label: 'Hemiparesis', redFlag: true },
+      { tag: 'cns:cns_facial_droop', weight: 26, label: 'Facial droop', redFlag: true },
       { tag: 'cns:cns_aphasia', weight: 26, label: 'Aphasia / dysarthria', redFlag: true },
-      { tag: 'sym:nd_face_arm_speech', weight: 26, label: 'FAST signs positive' },
+      { tag: 'sym:nd_facial_droop', weight: 22, label: 'Facial droop' },
+      { tag: 'sym:nd_limb_weakness', weight: 28, label: 'Arm or leg weakness', redFlag: true },
+      { tag: 'sym:nd_speech', weight: 24, label: 'Slurred speech / aphasia' },
       { tags: ['sym:nd_sudden', 'sym:ams_sudden'], weight: 20, label: 'Sudden onset' },
-      { tag: 'sym:nd_vertigo_diplopia', weight: 16, label: 'Posterior circulation signs' },
+      { tag: 'sym:nd_vertigo', weight: 16, label: 'Vertigo / ataxia' },
+      { tag: 'sym:nd_diplopia', weight: 16, label: 'Diplopia (posterior circ)' },
+      { tag: 'sym:nd_dysphagia', weight: 14, label: 'Dysphagia (brainstem)' },
       { tag: 'cns:cns_ataxia', weight: 16, label: 'Ataxia / cerebellar signs' },
       { tag: 'rhythm:afib', weight: 18, label: 'Atrial fibrillation (cardioembolic)' },
       { tag: 'hx:hx_htn', weight: 10, label: 'HTN' },
@@ -1165,10 +1197,12 @@ export const DISEASES = [
       { tag: 'eye:pup_anisocoria', weight: 34, label: 'Anisocoria (herniation!)', redFlag: true },
       { tag: 'eye:pup_fixed', weight: 24, label: 'Fixed / dilated pupil', redFlag: true },
       { tag: 'hx:hx_anticoag', weight: 24, label: 'On anticoagulants', redFlag: true },
-      { tags: ['hx:hx_trauma', 'sym:tr_head_loc', 'sym:ha_trauma'], weight: 22, label: 'Head trauma / lucid interval' },
+      { tags: ['hx:hx_trauma', 'sym:tr_head_injury', 'sym:tr_loc', 'sym:ha_trauma'], weight: 22, label: 'Head trauma / LOC / lucid interval' },
       { tag: 'bp:sev_hyper', weight: 20, label: 'Severe hypertension (Cushing / ICH)' },
-      { tag: 'cns:cns_hemiparesis', weight: 20, label: 'Focal deficit' },
-      { tags: ['sym:nd_severe_headache', 'sym:ams_headache_vomit', 'sym:vd_early_morning'], weight: 20, label: 'Severe headache / projectile vomiting' },
+      { tags: ['cns:cns_hemiparesis', 'cns:cns_facial_droop', 'sym:nd_limb_weakness'], weight: 20, label: 'Focal deficit' },
+      { tags: ['sym:nd_severe_headache', 'sym:ams_headache', 'sym:ha_projectile_vomit', 'sym:vd_projectile'], weight: 20, label: 'Severe headache / projectile vomit' },
+      { tags: ['sym:nd_vomiting', 'sym:ams_vomit', 'sym:ha_nausea_vomit'], weight: 10, label: 'Vomiting' },
+      { tag: 'sym:ha_worse_lying', weight: 14, label: 'Worse lying down (raised ICP)' },
       { tag: 'sym:ams_sudden', weight: 14, label: 'Sudden neurological collapse' },
       { tag: 'gcs:severe', weight: 18, label: 'GCS ≤ 8' },
       { tag: 'hr:any_brady', weight: 12, label: 'Cushing bradycardia' }
@@ -1196,7 +1230,9 @@ export const DISEASES = [
       { tag: 'sym:ha_thunderclap', weight: 38, label: 'Thunderclap onset (<1 min)', redFlag: true },
       { tag: 'sym:ha_worst_life', weight: 28, label: 'Worst headache of life', redFlag: true },
       { tag: 'cns:cns_meningism', weight: 20, label: 'Neck stiffness' },
+      { tag: 'sym:ha_neck_pain', weight: 16, label: 'Neck pain / stiffness' },
       { tag: 'sym:ha_photophobia', weight: 16, label: 'Photophobia' },
+      { tag: 'sym:ha_nausea_vomit', weight: 8, label: 'Nausea / vomiting' },
       { tag: 'gcs:altered', weight: 12, label: 'Transient LOC / altered GCS' },
       { tag: 'bp:any_hyper', weight: 10, label: 'Hypertension' },
       { tag: 'hx:hx_htn', weight: 8, label: 'Hypertension history' }
@@ -1221,10 +1257,12 @@ export const DISEASES = [
     crossCutting: true,
     basePrior: 14,
     signals: [
-      { tag: 'cns:cns_seizure', weight: 36, label: 'Active seizure / post-ictal', redFlag: true },
+      { tag: 'cns:cns_seizure', weight: 36, label: 'Active seizure', redFlag: true },
+      { tag: 'cns:cns_post_ictal', weight: 24, label: 'Post-ictal state' },
       { tag: 'po:po_tongue_bite', weight: 24, label: 'Lateral tongue bite' },
       { tag: 'sym:nd_seizure_prior', weight: 24, label: 'Deficit post-seizure' },
-      { tag: 'sym:syn_tongue_bite', weight: 22, label: 'Convulsions / post-ictal syncope' },
+      { tag: 'sym:syn_convulsions', weight: 24, label: 'Witnessed convulsions', redFlag: true },
+      { tag: 'sym:syn_post_ictal', weight: 16, label: 'Post-ictal confusion' },
       { tag: 'pr:pr_lax_tone', weight: 10, label: 'Incontinence / post-ictal' },
       { tag: 'gcs:altered', weight: 10, label: 'Post-ictal confusion' }
     ],
@@ -1248,7 +1286,9 @@ export const DISEASES = [
     basePrior: 8,
     signals: [
       { tag: 'eye:eye_red_pain', weight: 38, label: 'Red painful eye / hazy cornea', redFlag: true },
-      { tag: 'sym:ha_visual_halos', weight: 30, label: 'Blurred vision / colored halos' },
+      { tag: 'sym:ha_halos', weight: 28, label: 'Colored halos around lights', redFlag: true },
+      { tag: 'sym:ha_blurred_vision', weight: 18, label: 'Blurred vision' },
+      { tag: 'sym:ha_nausea_vomit', weight: 10, label: 'Nausea / vomiting' },
       { tag: 'eye:pup_dilated', weight: 20, label: 'Mid-dilated non-reactive pupil' },
       { tag: 'eye:pup_fixed', weight: 16, label: 'Fixed pupil' },
       { tag: 'demo:elderly', weight: 10, label: 'Older adult' }
@@ -1272,9 +1312,11 @@ export const DISEASES = [
     crossCutting: false,
     basePrior: 8,
     signals: [
-      { tags: ['sym:fb_saddle_bowel', 'sym:nd_back_pain_saddle'], weight: 40, label: 'Saddle anesthesia / urinary retention', redFlag: true },
-      { tag: 'sym:tr_neck_spine', weight: 26, label: 'Midline neck / spine trauma pain', redFlag: true },
-      { tag: 'cns:cns_paraplegia', weight: 32, label: 'B/L leg weakness / sensory level', redFlag: true },
+      { tags: ['sym:fb_saddle', 'sym:nd_saddle'], weight: 38, label: 'Saddle anesthesia', redFlag: true },
+      { tags: ['sym:fb_urinary_retention', 'sym:nd_urinary_retention'], weight: 32, label: 'Urinary retention', redFlag: true },
+      { tags: ['sym:fb_leg_weakness', 'cns:cns_paraplegia'], weight: 28, label: 'Leg weakness / sensory level', redFlag: true },
+      { tag: 'sym:nd_back_pain', weight: 14, label: 'Severe back pain' },
+      { tags: ['sym:tr_neck_pain', 'sym:tr_back_pain'], weight: 26, label: 'Midline neck / spine trauma pain', redFlag: true },
       { tag: 'pr:pr_lax_tone', weight: 28, label: 'Lax anal sphincter tone', redFlag: true },
       { tag: 'hx:hx_malignancy', weight: 14, label: 'Malignancy (metastatic cord)' }
     ],
@@ -1300,7 +1342,8 @@ export const DISEASES = [
       { tag: 'bp:sev_hyper', weight: 34, label: 'BP ≥ 180/120 mmHg', redFlag: true },
       { tag: 'hx:hx_htn', weight: 12, label: 'Known HTN' },
       { tag: 'gcs:altered', weight: 14, label: 'Encephalopathy / confusion' },
-      { tag: 'sym:ha_early_morning', weight: 12, label: 'Headache + vomiting' },
+      { tag: 'sym:ha_blurred_vision', weight: 12, label: 'Blurred vision' },
+      { tags: ['sym:ha_projectile_vomit', 'sym:ha_nausea_vomit'], weight: 10, label: 'Headache + vomiting' },
       { tag: 'resp:resp_creps', weight: 10, label: 'Pulmonary edema target organ' }
     ],
     summary: 'Severe hypertension (≥180/120) with ACUTE target-organ damage (encephalopathy, stroke, ACS, aortic dissection, pulmonary edema, AKI, eclampsia).',
@@ -1322,11 +1365,12 @@ export const DISEASES = [
     crossCutting: false,
     basePrior: 11,
     signals: [
-      { tag: 'sym:ha_unilateral_pulsatile', weight: 26, label: 'Unilateral throbbing + nausea' },
+      { tag: 'sym:ha_unilateral_pulsatile', weight: 26, label: 'Unilateral throbbing' },
+      { tag: 'sym:ha_nausea_vomit', weight: 8, label: 'Nausea' },
       { tag: 'bp:normal', weight: 6, label: 'Normal BP' },
       { tag: 'temp:any_fever', weight: -20, label: 'Fever warns against primary headache' },
       { tag: 'sym:ha_thunderclap', weight: -25, label: 'Thunderclap = SAH until excluded' },
-      { tag: 'cns:cns_meningism', weight: -25, label: 'Meningism argues against migraine' }
+      { tags: ['cns:cns_meningism', 'sym:ha_neck_pain'], weight: -25, label: 'Meningism argues against migraine' }
     ],
     summary: 'Recurrent primary headache disorder; only diagnose in ER once red flags (SAH, meningitis, ICH, glaucoma, GCA) are absent.',
     stabilization: 'Dark quiet room, IV fluids, Metoclopramide + Ketorolac (or Sumatriptan if no CAD/HTN).',
@@ -1464,8 +1508,9 @@ export const DISEASES = [
     signals: [
       { tag: 'pocus:pocus_fast_pos', weight: 36, label: 'FAST Free Fluid (+)', redFlag: true },
       { tag: 'sym:tr_blunt_abd', weight: 24, label: 'Blunt abdominal trauma' },
-      { tag: 'sym:tr_visible_bleed', weight: 24, label: 'Major external bleeding' },
-      { tag: 'sym:tr_pelvis_longbone', weight: 20, label: 'Pelvic / femur fracture' },
+      { tags: ['sym:tr_visible_bleed', 'sym:lp_local_bleed'], weight: 24, label: 'Major external bleeding' },
+      { tag: 'sym:tr_pelvis', weight: 20, label: 'Pelvic trauma / instability' },
+      { tag: 'sym:tr_longbone', weight: 16, label: 'Femur / long-bone fracture' },
       { tag: 'bp:any_hypo', weight: 20, label: 'Hypotension' },
       { tag: 'phys:shock_index_high', weight: 18, label: 'Shock Index ≥ 1.0' },
       { tag: 'abg:abg_low_hb', weight: 16, label: 'Low Hb' },
@@ -1492,7 +1537,8 @@ export const DISEASES = [
     crossCutting: false,
     basePrior: 14,
     signals: [
-      { tag: 'sym:lp_cold_pale_pulseless', weight: 38, label: 'Cold / pale / pulseless limb', redFlag: true },
+      { tag: 'sym:lp_cold_pale', weight: 34, label: 'Pale / cold limb', redFlag: true },
+      { tag: 'sym:lp_paresthesia', weight: 24, label: 'Limb numbness / paresthesia', redFlag: true },
       { tag: 'cvs:cvs_absent_limb_pulse', weight: 34, label: 'Absent distal pulse', redFlag: true },
       { tag: 'rhythm:afib', weight: 18, label: 'Atrial fibrillation (embolus)' },
       { tag: 'hx:hx_cad', weight: 10, label: 'Atherosclerosis' }
@@ -1567,8 +1613,8 @@ export const DISEASES = [
     crossCutting: false,
     basePrior: 8,
     signals: [
-      { tag: 'sym:nd_ear_pain_lmn', weight: 34, label: 'Forehead + lower face LMN paralysis' },
-      { tag: 'cns:cns_hemiparesis', weight: -16, label: 'Limb weakness argues for central stroke!' },
+      { tag: 'sym:nd_forehead_lmn', weight: 34, label: 'Forehead + lower face LMN paralysis' },
+      { tags: ['cns:cns_hemiparesis', 'sym:nd_limb_weakness'], weight: -16, label: 'Limb weakness argues for central stroke!' },
       { tag: 'cns:cns_aphasia', weight: -24, label: 'Aphasia argues for stroke!' }
     ],
     summary: 'Idiopathic peripheral CN VII palsy affecting BOTH upper (forehead) and lower face; must confirm intact limb power, speech, and ear canal.',
@@ -1591,8 +1637,8 @@ export const DISEASES = [
     basePrior: 12,
     signals: [
       { tag: 'rhythm:sinus_tachy', weight: 28, label: 'Sinus tachycardia on ECG' },
-      { tag: 'sym:palp_weight_tremor', weight: 26, label: 'Heat intolerance / weight loss / tremor' },
-      { tag: 'sym:palp_stimulant', weight: 18, label: 'Stimulant / decongestant use' },
+      { tag: 'sym:palp_tremor_heat', weight: 26, label: 'Heat intolerance / tremor' },
+      { tag: 'sym:palp_stimulant', weight: 18, label: 'Stimulant / caffeine use' },
       { tag: 'hr:tachy', weight: 12, label: 'Tachycardia' },
       { tag: 'temp:any_fever', weight: 12, label: 'Fever (thyroid storm / sepsis)' }
     ],
@@ -1616,8 +1662,8 @@ export const DISEASES = [
     basePrior: 10,
     signals: [
       { tag: 'sym:gib_retching_first', weight: 32, label: 'Forceful retching before hematemesis' },
-      { tag: 'hx:hx_etoh_toxin', weight: 14, label: 'Alcohol binge / retching' },
-      { tag: 'sym:gib_hematemesis', weight: 14, label: 'Hematemesis' }
+      { tag: 'hx:hx_etoh', weight: 14, label: 'Alcohol binge / retching' },
+      { tags: ['sym:gib_hematemesis', 'sym:gib_coffee_ground'], weight: 14, label: 'Hematemesis' }
     ],
     summary: 'Mucosal tear at gastroesophageal junction after violent retching/vomiting; usually self-limited unless coagulopathic or arterial bleed.',
     stabilization: 'Antiemetic, IV PPI, IV fluids; if unstable or ongoing bleed → crossmatch & urgent endoscopy (also watch for Boerhaave chest pain/crepitus!).',
@@ -1666,11 +1712,13 @@ export const DISEASES = [
     basePrior: 14,
     signals: [
       { tag: 'pic:pic_icterus', weight: 26, label: 'Icterus (jaundice)', redFlag: true },
-      { tags: ['sym:abd_jaundice_dark_urine', 'sym:fev_jaundice_ruq'], weight: 26, label: 'Jaundice / dark urine / anorexia' },
+      { tags: ['sym:abd_jaundice', 'sym:fev_jaundice'], weight: 24, label: 'Jaundice / dark urine' },
+      { tag: 'sym:abd_anorexia', weight: 10, label: 'Anorexia / nausea' },
+      { tag: 'sym:fev_ruq_pain', weight: 12, label: 'RUQ pain' },
       { tag: 'grid:rhc', weight: 16, label: 'RUQ / tender hepatomegaly' },
       { tag: 'gcs:altered', weight: 20, label: 'Hepatic encephalopathy (ALF!)', redFlag: true },
       { tag: 'hgt:any_hypo', weight: 18, label: 'Hypoglycemia (ALF sign)', redFlag: true },
-      { tag: 'hx:hx_etoh_toxin', weight: 12, label: 'Alcohol / paracetamol / herbal hepatotoxin' },
+      { tags: ['hx:hx_etoh', 'hx:hx_toxin'], weight: 12, label: 'Alcohol / paracetamol / herbal hepatotoxin' },
       { tag: 'temp:any_fever', weight: 8, label: 'Prodromal fever' }
     ],
     summary: 'Acute hepatocellular necrosis (Hep A/E/B, paracetamol, alcohol, or herbal toxins); transitions into life-threatening Acute Liver Failure if coagulopathy + encephalopathy develop.',
@@ -1694,10 +1742,12 @@ export const DISEASES = [
     basePrior: 13,
     signals: [
       { tag: 'grid:rhc', weight: 26, label: 'RHC / RUQ pain & tenderness', redFlag: true },
+      { tag: 'sym:fev_ruq_pain', weight: 20, label: 'RUQ pain' },
       { tag: 'temp:any_fever', weight: 18, label: 'High swinging fever' },
       { tag: 'sym:fev_rigors', weight: 14, label: 'Chills / rigors' },
-      { tag: 'hx:hx_etoh_toxin', weight: 16, label: 'Alcohol history (amoebic risk)' },
+      { tag: 'hx:hx_etoh', weight: 16, label: 'Alcohol history (amoebic risk)' },
       { tag: 'resp:resp_dec_right', weight: 14, label: 'Right basal pleural effusion / dec air entry' },
+      { tag: 'resp:resp_dullness', weight: 10, label: 'Right basal dullness' },
       { tag: 'abd:abd_murphy', weight: 10, label: 'RUQ intercostal punch tenderness' }
     ],
     summary: 'Very common hepatic abscess in Indian ERs (Entamoeba histolytica or pyogenic); risks rupture into peritoneum, pleura, or pericardium (left lobe).',
@@ -1720,7 +1770,7 @@ export const DISEASES = [
     basePrior: 12,
     signals: [
       { tag: 'hx:hx_cld', weight: 28, label: 'Known CLD / cirrhosis', redFlag: true },
-      { tag: 'abd:abd_distension', weight: 24, label: 'Ascites / shifting dullness' },
+      { tags: ['abd:abd_distension', 'abd:abd_ascites'], weight: 24, label: 'Ascites / shifting dullness' },
       { tag: 'temp:any_fever', weight: 16, label: 'Fever (or subtle hypothermia)' },
       { tag: 'abd:abd_tenderness', weight: 14, label: 'Diffuse abdominal tenderness' },
       { tag: 'pic:pic_icterus', weight: 12, label: 'Icterus' },
@@ -1746,13 +1796,14 @@ export const DISEASES = [
     crossCutting: true,
     basePrior: 12,
     signals: [
-      { tags: ['sym:ams_op_salivation', 'sym:sob_salivation_op'], weight: 36, label: 'Salivation / garlic odor / pesticide', redFlag: true },
+      { tags: ['sym:ams_op_salivation', 'sym:sob_salivation'], weight: 32, label: 'Excess salivation / bronchorrhea / garlic odor', redFlag: true },
+      { tags: ['sym:ams_pesticide', 'sym:sob_pesticide'], weight: 34, label: 'Pesticide ingestion / exposure', redFlag: true },
       { tag: 'eye:pup_pinpoint', weight: 28, label: 'Pinpoint pupils (miosis)', redFlag: true },
       { tag: 'skin:gen_diaphoresis', weight: 20, label: 'Profuse sweating / secretions' },
       { tag: 'resp:resp_creps', weight: 20, label: 'Bronchorrhea / pulmonary creps', redFlag: true },
       { tag: 'hr:any_brady', weight: 18, label: 'Muscarinic bradycardia' },
-      { tag: 'sym:ams_substance', weight: 18, label: 'Suspected ingestion' },
-      { tag: 'hx:hx_etoh_toxin', weight: 14, label: 'Toxin exposure' }
+      { tag: 'sym:ams_substance', weight: 14, label: 'Suspected ingestion' },
+      { tag: 'hx:hx_toxin', weight: 18, label: 'Pesticide / toxin exposure' }
     ],
     summary: 'Cholinergic crisis (DUMBELS + nicotinic weakness) from pesticide ingestion/skin exposure; death occurs rapidly from bronchorrhea, laryngospasm, and respiratory muscle paralysis.',
     stabilization: 'Remove contaminated clothes & wash skin (wear PPE!), airway suctioning + O₂; IV Atropine 2–5 mg bolus, DOUBLING every 3–5 min until lungs are clear/dry (do NOT chase pupil dilation!) → Atropine infusion + IV Pralidoxime (PAM) 1–2 g.',
@@ -1799,10 +1850,11 @@ export const DISEASES = [
     crossCutting: false,
     basePrior: 13,
     signals: [
-      { tags: ['sym:sob_chronic_tb', 'sym:fev_chronic_cough'], weight: 28, label: 'Chronic cough / night sweats / weight loss', redFlag: true },
+      { tags: ['sym:sob_chronic_tb', 'sym:fev_chronic_cough'], weight: 26, label: 'Chronic cough (>2 wks)', redFlag: true },
+      { tags: ['sym:sob_night_sweats', 'sym:fev_night_sweats'], weight: 20, label: 'Night sweats / weight loss' },
       { tags: ['sym:cp_hemoptysis', 'sym:sob_hemoptysis'], weight: 22, label: 'Hemoptysis' },
       { tag: 'dur:gt3d', weight: 12, label: 'Prolonged duration (> 3 days)' },
-      { tags: ['resp:resp_dec_left', 'resp:resp_dec_right'], weight: 14, label: 'Unilateral effusion / reduced air entry' },
+      { tags: ['resp:resp_dec_left', 'resp:resp_dec_right', 'resp:resp_dullness'], weight: 14, label: 'Unilateral effusion / dullness / dec air entry' },
       { tag: 'hx:hx_immuno', weight: 12, label: 'Immunocompromised / HIV' },
       { tag: 'hx:hx_dm', weight: 8, label: 'Diabetes (TB risk)' }
     ],
@@ -1885,7 +1937,7 @@ export const DISEASES = [
       { tag: 'bp:sev_hyper', weight: 30, label: 'BP ≥ 160–180 / 110–120', redFlag: true },
       { tag: 'bp:any_hyper', weight: 18, label: 'Hypertension in pregnancy' },
       { tag: 'cns:cns_seizure', weight: 28, label: 'Eclamptic seizure!', redFlag: true },
-      { tag: 'sym:ha_visual_halos', weight: 14, label: 'Visual disturbances / scotoma' },
+      { tag: 'sym:ha_blurred_vision', weight: 16, label: 'Visual disturbances / scotoma' },
       { tags: ['grid:rhc', 'grid:epigastric'], weight: 14, label: 'RUQ / epigastric liver capsule pain (HELLP)' },
       { tag: 'pic:pic_edema', weight: 10, label: 'Edema' },
       { tag: 'demo:elderly', weight: -35, label: 'Post-menopausal age' }
@@ -1961,8 +2013,10 @@ export const DISEASES = [
     crossCutting: true,
     basePrior: 8,
     signals: [
-      { tags: ['sym:lp_snake_bite', 'sym:nd_ptosis_bite'], weight: 42, label: 'Snakebite / ptosis / bulbar palsy', redFlag: true },
-      { tag: 'sym:nd_vertigo_diplopia', weight: 16, label: 'Diplopia / dysphagia / CN palsy' },
+      { tags: ['sym:lp_snake_bite', 'sym:nd_snakebite'], weight: 40, label: 'Snakebite / fang marks', redFlag: true },
+      { tag: 'sym:nd_ptosis', weight: 32, label: 'Drooping eyelids (ptosis)', redFlag: true },
+      { tags: ['sym:nd_diplopia', 'sym:nd_dysphagia'], weight: 20, label: 'Diplopia / dysphagia / bulbar palsy' },
+      { tag: 'sym:lp_local_bleed', weight: 22, label: 'Active local bleeding / coagulopathy' },
       { tag: 'sym:lp_warm_erythema', weight: 10, label: 'Rapid local limb swelling' },
       { tag: 'skin:gen_petechiae', weight: 12, label: 'Bleeding / ecchymosis' },
       { tag: 'bp:any_hypo', weight: 12, label: 'Envenomation shock' }
@@ -1977,6 +2031,31 @@ export const DISEASES = [
     tests: {
       physical: ['Check ptosis (upward gaze test), single-breath count (<20 = impending resp failure), gum bleeding, mark limb swelling edge hourly'],
       ancillary: ['20-Minute Whole Blood Clotting Test (20WBCT) STAT', 'CBC, PT/INR, RFT, Electrolytes (K⁺), Urine output/hematuria, VBG']
+    }
+  },
+  {
+    id: 'deep_neck_abscess',
+    name: 'Deep Neck Space Infection / Quinsy (Airway Threat)',
+    severity: 'CRITICAL',
+    chiefComplaints: ['fever', 'sob', 'rash_anaphylaxis'],
+    crossCutting: true,
+    basePrior: 8,
+    signals: [
+      { tag: 'po:po_trismus', weight: 32, label: 'Trismus', redFlag: true },
+      { tag: 'po:po_exudate', weight: 28, label: 'Tonsillar exudate / uvular deviation', redFlag: true },
+      { tag: 'skin:gen_stridor', weight: 30, label: 'Stridor / airway threat', redFlag: true },
+      { tag: 'po:po_angioedema', weight: 16, label: 'Oropharyngeal / floor-of-mouth swelling' },
+      { tag: 'temp:any_fever', weight: 12, label: 'Fever' }
+    ],
+    summary: 'Peritonsillar abscess (quinsy), Ludwig angina, or retropharyngeal abscess capable of rapid fatal upper-airway obstruction and mediastinitis.',
+    stabilization: 'Keep sitting upright, ENT + Anesthesia emergency airway readiness (awake fiberoptic/surgical cricothyrotomy if needed; avoid paralyzing without backup!), IV Ampicillin-Sulbactam / Ceftriaxone + Metronidazole + Dexamethasone.',
+    commonFindings: [
+      { label: 'Fever, trismus, muffled "hot potato" voice, drooling, uvular deviation, brawny submandibular floor-of-mouth swelling', matchTags: ['po:po_trismus', 'po:po_exudate', 'skin:gen_stridor'] }
+    ],
+    redFlags: ['Trismus + floor-of-mouth elevation + stridor = Ludwig angina (impending airway loss!)'],
+    tests: {
+      physical: ['Inspect mouth gently without aggressive tongue depressor if stridor, palpate submandibular space & neck'],
+      ancillary: ['CT Neck with contrast (ONLY if airway stable!)', 'CBC, Blood cultures, ENT urgent needle aspiration / I&D']
     }
   }
 ];

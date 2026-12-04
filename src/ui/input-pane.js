@@ -223,7 +223,9 @@ export function renderInputPane({ patient, phys, uiState }) {
 
   const showGrid =
     uiState.forceShowAbdGrid ||
-    (patient.abdomen.findings || []).some((id) => ['abd_tenderness', 'abd_guarding', 'abd_rigidity', 'abd_mass'].includes(id)) ||
+    (patient.abdomen.findings || []).some((id) =>
+      ['abd_tenderness', 'abd_guarding', 'abd_rebound', 'abd_rigidity', 'abd_mass'].includes(id)
+    ) ||
     (patient.abdomen.grid?.length || 0) > 0;
 
   const sectionsOrder = [

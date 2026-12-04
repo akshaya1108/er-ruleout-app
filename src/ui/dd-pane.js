@@ -10,9 +10,10 @@ function renderSeverityBadge(severity) {
   return `<span class="sev-badge is-standard">STANDARD</span>`;
 }
 
-export function renderDDPane({ patient, evalResult, sortBy, aiState }) {
-  const { results, counts, phys } = evalResult;
+export function renderDDPane({ patient, evalResult, sortBy, aiState, uiState }) {
+  const { results, ruledOutResults = [], counts, phys } = evalResult;
   const hasCC = Boolean(patient.chiefComplaint);
+  const showRuledOut = Boolean(uiState?.showRuledOut);
 
   return `
     <div class="pane-scroll">
@@ -138,8 +139,18 @@ export function renderDDPane({ patient, evalResult, sortBy, aiState }) {
         results.length === 0
           ? `<section class="empty-dd-card card">
                ${iconHtml('stethoscope', 'icon-lg')}
-               <h3>${hasCC ? 'No Active Matches Yet' : 'Select a Chief Complaint or Abnormal Vital'}</h3>
-               <p>Swipe left or tap <strong>1. Clinical Input</strong> to select a chief complaint, abnormal vitals, ECG, or VBG/ABG values. High-acuity adult ER differentials will populate live as you tap.</p>
+               <h3>${
+                 ruledOutResults.length > 0
+                   ? 'All Active Differentials Ruled Out'
+                   : hasCC
+                   ? 'No Active Matches Yet'
+                   : 'Select a Chief Complaint or Abnormal Vital'
+               }</h3>
+               <p>${
+                 ruledOutResults.length > 0
+                   ? `You have ruled out ${ruledOutResults.length} differential(s). Expand Ruled Out below to restore any diagnosis, or update inputs on Pane 1.`
+                   : 'Swipe left or tap <strong>1. Clinical Input</strong> to select a chief complaint, abnormal vitals, ECG, or VBG/ABG values. High-acuity adult ER differentials will populate live as you tap.'
+               }</p>
                <button type="button" class="primary-btn" data-action="switch-pane" data-pane="0">Go to Clinical Input</button>
              </section>`
           : `<div class="dd-list">
@@ -149,43 +160,83 @@ export function renderDDPane({ patient, evalResult, sortBy, aiState }) {
                    const checkedCount = (patient.checkedWorkups?.[dd.id] || []).length;
                    const totalTests = (dd.tests?.physical?.length || 0) + (dd.tests?.ancillary?.length || 0);
                    return `
-                     <button type="button" class="dd-card likelihood-${likCls}" data-action="open-disease" data-disease-id="${escHtml(dd.id)}">
-                       <div class="dd-card-top">
-                         <div class="dd-badges-row">
-                           ${renderSeverityBadge(dd.severity)}
-                           <span class="lik-pill is-${likCls}">${escHtml(dd.likelihoodLabel)}</span>
-                           ${dd.crossTriggered ? '<span class="cross-badge">Cross-Trigger</span>' : ''}
+                     <article class="dd-card likelihood-${likCls}">
+                       <button type="button" class="dd-card-main" data-action="open-disease" data-disease-id="${escHtml(dd.id)}">
+                         <div class="dd-card-top">
+                           <div class="dd-badges-row">
+                             ${renderSeverityBadge(dd.severity)}
+                             <span class="lik-pill is-${likCls}">${escHtml(dd.likelihoodLabel)}</span>
+                             ${dd.crossTriggered ? '<span class="cross-badge">Cross-Trigger</span>' : ''}
+                           </div>
+                           <span class="dd-score-num">${dd.score}%</span>
                          </div>
-                         <span class="dd-score-num">${dd.score}%</span>
-                       </div>
 
-                       <h3 class="dd-name">${escHtml(dd.name)}</h3>
-                       <p class="dd-short-desc">${escHtml(dd.summary)}</p>
+                         <h3 class="dd-name">${escHtml(dd.name)}</h3>
+                         <p class="dd-short-desc">${escHtml(dd.summary)}</p>
 
-                       ${
-                         dd.matchedReasons.length
-                           ? `<div class="dd-match-chips">
-                                ${dd.matchedReasons
-                                  .map(
-                                    (m) => `<span class="match-tag ${m.redFlag ? 'is-rf' : ''}">+${escHtml(m.label)}</span>`
-                                  )
-                                  .join('')}
-                              </div>`
-                           : '<div class="dd-match-empty">Anchored by chief complaint — rule out early</div>'
-                       }
+                         ${
+                           dd.matchedReasons.length
+                             ? `<div class="dd-match-chips">
+                                  ${dd.matchedReasons
+                                    .map(
+                                      (m) => `<span class="match-tag ${m.redFlag ? 'is-rf' : ''}">+${escHtml(m.label)}</span>`
+                                    )
+                                    .join('')}
+                                </div>`
+                             : '<div class="dd-match-empty">Anchored by chief complaint — rule out early</div>'
+                         }
+                       </button>
 
                        <div class="dd-card-footer">
-                         <span class="workup-progress">
-                           ${iconHtml('circle-check', 'icon-xs')}
-                           ${checkedCount > 0 ? `${checkedCount}/${totalTests} checks done` : `${totalTests} tests to consider`}
-                         </span>
-                         <span class="tap-detail-cue">Tap for Red Flags & Tests ${iconHtml('chevron-right', 'icon-xs')}</span>
+                         <button type="button" class="workup-link-btn" data-action="open-disease" data-disease-id="${escHtml(dd.id)}">
+                           <span class="workup-progress">
+                             ${iconHtml('circle-check', 'icon-xs')}
+                             ${checkedCount > 0 ? `${checkedCount}/${totalTests} checks done` : `${totalTests} tests & red flags`}
+                           </span>
+                         </button>
+                         <button type="button" class="rule-out-btn" data-action="rule-out-dd" data-disease-id="${escHtml(dd.id)}" title="Mark this diagnosis as ruled out">
+                           ${iconHtml('x', 'icon-xs')}
+                           <span>Rule Out</span>
+                         </button>
                        </div>
-                     </button>
+                     </article>
                    `;
                  })
                  .join('')}
              </div>`
+      }
+
+      ${
+        ruledOutResults.length > 0
+          ? `<section class="ruled-out-card card">
+               <button type="button" class="ruled-out-toggle" data-action="toggle-ruled-out-list" aria-expanded="${showRuledOut}">
+                 <span>${iconHtml('circle-check', 'icon-sm')} Ruled Out (${ruledOutResults.length})</span>
+                 ${iconHtml(showRuledOut ? 'chevron-down' : 'chevron-right', 'icon-sm')}
+               </button>
+               ${
+                 showRuledOut
+                   ? `<div class="ruled-out-list">
+                        ${ruledOutResults
+                          .map(
+                            (dd) => `
+                              <div class="ruled-out-row">
+                                <button type="button" class="ruled-out-name-btn" data-action="open-disease" data-disease-id="${escHtml(dd.id)}">
+                                  <span class="sev-badge is-${dd.severity.toLowerCase()}">${escHtml(dd.severity)}</span>
+                                  <span>${escHtml(dd.name)}</span>
+                                </button>
+                                <button type="button" class="restore-dd-btn" data-action="restore-dd" data-disease-id="${escHtml(dd.id)}">
+                                  ${iconHtml('rotate-ccw', 'icon-xs')}
+                                  <span>Restore</span>
+                                </button>
+                              </div>
+                            `
+                          )
+                          .join('')}
+                      </div>`
+                   : ''
+               }
+             </section>`
+          : ''
       }
     </div>
   `;

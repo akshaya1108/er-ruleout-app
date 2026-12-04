@@ -67,6 +67,7 @@ export function createDefaultPatient(bedNo = 'Bed 1') {
     },
     comorbs: [],
     checkedWorkups: {},
+    ruledOutIds: [],
     aiConsult: null,
     updatedAt: Date.now()
   };
@@ -285,7 +286,11 @@ export function extractPhysiology(patient) {
   // Per Abdomen + 9-Grid
   const abdFindings = patient.abdomen?.findings || [];
   abdFindings.forEach((a) => tags.add(`abd:${a}`));
-  if (abdFindings.includes('abd_guarding') || abdFindings.includes('abd_rigidity')) {
+  if (
+    abdFindings.includes('abd_guarding') ||
+    abdFindings.includes('abd_rebound') ||
+    abdFindings.includes('abd_rigidity')
+  ) {
     tags.add('abd:peritonism');
     alerts.push('Peritonism');
   }

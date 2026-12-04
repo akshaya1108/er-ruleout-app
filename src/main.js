@@ -24,6 +24,7 @@ const appState = {
     openNumericVitals: {},
     forceShowAbdGrid: false,
     showBedsModal: false,
+    showRuledOut: false,
     openDiseaseId: null
   },
   aiState: {
@@ -147,7 +148,8 @@ function renderAll({ skipInputPaneRebuild = false } = {}) {
     patient,
     evalResult,
     sortBy: appState.sortBy,
-    aiState: appState.aiState
+    aiState: appState.aiState,
+    uiState: appState.uiState
   });
   dom.paneDD.scrollTop = prevDDScroll;
 
@@ -215,7 +217,9 @@ function renderModals(patient, evalResult) {
   }
 
   if (appState.uiState.openDiseaseId) {
-    const disease = evalResult.results.find((r) => r.id === appState.uiState.openDiseaseId);
+    const disease = (evalResult.allResults || evalResult.results).find(
+      (r) => r.id === appState.uiState.openDiseaseId
+    );
     if (disease) {
       dom.modalRoot.innerHTML = renderDiseaseModal({ disease, patient });
       return;
@@ -344,6 +348,7 @@ function handleAction(actionEl, event) {
       if (appState.patients.some((p) => p.id === id)) {
         appState.activeId = id;
         appState.uiState.showBedsModal = false;
+        appState.uiState.showRuledOut = false;
         appState.uiState.openSections = {};
         appState.uiState.openNumericVitals = {};
         appState.uiState.forceShowAbdGrid = false;
@@ -622,6 +627,45 @@ function handleAction(actionEl, event) {
 
     case 'open-disease': {
       appState.uiState.openDiseaseId = actionEl.dataset.diseaseId;
+      renderAll({ skipInputPaneRebuild: true });
+      break;
+    }
+
+    case 'rule-out-dd':
+    case 'rule-out-dd-modal': {
+      const id = actionEl.dataset.diseaseId;
+      if (!id) break;
+      appState.undoSnapshot = {
+        type: 'beds',
+        patients: JSON.parse(JSON.stringify(appState.patients)),
+        activeId: appState.activeId
+      };
+      if (!Array.isArray(patient.ruledOutIds)) patient.ruledOutIds = [];
+      if (!patient.ruledOutIds.includes(id)) {
+        patient.ruledOutIds = [...patient.ruledOutIds, id];
+      }
+      if (action === 'rule-out-dd-modal') {
+        appState.uiState.openDiseaseId = null;
+      }
+      renderAll({ skipInputPaneRebuild: true });
+      showToast('Marked as ruled out', true);
+      break;
+    }
+
+    case 'restore-dd':
+    case 'restore-dd-modal': {
+      const id = actionEl.dataset.diseaseId;
+      if (!id) break;
+      patient.ruledOutIds = (patient.ruledOutIds || []).filter((x) => x !== id);
+      if (action === 'restore-dd-modal') {
+        appState.uiState.openDiseaseId = null;
+      }
+      renderAll({ skipInputPaneRebuild: true });
+      break;
+    }
+
+    case 'toggle-ruled-out-list': {
+      appState.uiState.showRuledOut = !appState.uiState.showRuledOut;
       renderAll({ skipInputPaneRebuild: true });
       break;
     }

@@ -117,13 +117,27 @@ export function evaluateDifferentials(patient, sortBy = 'severity') {
     return b.score - a.score;
   });
 
+  const ruledOutSet = new Set(patient.ruledOutIds || []);
+  const activeResults = [];
+  const ruledOutResults = [];
+
+  for (const dd of results) {
+    const withStatus = { ...dd, isRuledOut: ruledOutSet.has(dd.id) };
+    if (withStatus.isRuledOut) {
+      ruledOutResults.push(withStatus);
+    } else {
+      activeResults.push(withStatus);
+    }
+  }
+
   const counts = {
-    total: results.length,
-    critical: results.filter((r) => r.severity === 'CRITICAL').length,
-    urgent: results.filter((r) => r.severity === 'URGENT').length,
-    standard: results.filter((r) => r.severity === 'STANDARD').length,
-    high: results.filter((r) => r.likelihoodTier === 'HIGH').length
+    total: activeResults.length,
+    critical: activeResults.filter((r) => r.severity === 'CRITICAL').length,
+    urgent: activeResults.filter((r) => r.severity === 'URGENT').length,
+    standard: activeResults.filter((r) => r.severity === 'STANDARD').length,
+    high: activeResults.filter((r) => r.likelihoodTier === 'HIGH').length,
+    ruledOut: ruledOutResults.length
   };
 
-  return { phys, results, counts };
+  return { phys, results: activeResults, ruledOutResults, allResults: results, counts };
 }
