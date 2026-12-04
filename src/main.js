@@ -1,4 +1,4 @@
-import { VITALS_CONFIG } from './data/clinical-options.js';
+import { CHIEF_COMPLAINTS, isOptionVisibleForSex, VITALS_CONFIG } from './data/clinical-options.js';
 import {
   buildAnonymizedSummary,
   classifyVitalNumber,
@@ -13,6 +13,13 @@ import { renderBedsModal, renderTopHeader } from './ui/patient-bar.js';
 
 const STORAGE_KEY = 'er_ruleout_state_v1';
 const MAX_PATIENTS = 10;
+
+const SYMPTOM_BY_ID = new Map();
+CHIEF_COMPLAINTS.forEach((cc) => {
+  cc.symptoms.forEach((sym) => {
+    if (!SYMPTOM_BY_ID.has(sym.id)) SYMPTOM_BY_ID.set(sym.id, sym);
+  });
+});
 
 const appState = {
   patients: [],
@@ -419,7 +426,16 @@ function handleAction(actionEl, event) {
     case 'set-sex': {
       const sex = actionEl.dataset.sex === 'F' ? 'F' : 'M';
       patient.sex = sex;
-      if (sex === 'M') patient.pregnancy = 'no';
+      if (sex === 'M') {
+        patient.pregnancy = 'no';
+        patient.pvPrPo.pv = [];
+      } else {
+        patient.pvPrPo.pr = (patient.pvPrPo.pr || []).filter((id) => id !== 'pr_prostate_tender');
+      }
+      patient.symptoms = (patient.symptoms || []).filter((id) => {
+        const sym = SYMPTOM_BY_ID.get(id);
+        return !sym || isOptionVisibleForSex(sym, sex);
+      });
       renderAll();
       break;
     }
@@ -755,7 +771,7 @@ document.addEventListener('input', (event) => {
     appState.uiState.symptomQuery = target.value;
     const box = document.getElementById('symptom-suggestions');
     if (box) {
-      box.innerHTML = renderSymptomSuggestionsHtml(target.value, patient.symptoms || []);
+      box.innerHTML = renderSymptomSuggestionsHtml(target.value, patient.symptoms || [], patient.sex);
     }
     return;
   }

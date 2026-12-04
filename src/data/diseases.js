@@ -565,6 +565,7 @@ export const DISEASES = [
     chiefComplaints: ['abd_pain', 'syncope', 'presyncope', 'flank_pain', 'dysuria', 'vomiting'],
     crossCutting: true,
     requiresFemale: true,
+    requiresPregnancy: true,
     basePrior: 14,
     signals: [
       { tag: 'demo:preg_possible', weight: 24, label: 'Chance of pregnancy / Pregnant', redFlag: true },
@@ -598,6 +599,7 @@ export const DISEASES = [
     severity: 'CRITICAL',
     chiefComplaints: ['abd_pain', 'flank_pain', 'dysuria'],
     crossCutting: false,
+    requiresMale: true,
     basePrior: 6,
     signals: [
       { tag: 'sym:abd_scrotal_groin', weight: 42, label: 'Acute scrotal / groin pain', redFlag: true },
@@ -1404,6 +1406,7 @@ export const DISEASES = [
     severity: 'URGENT',
     chiefComplaints: ['dysuria', 'fever'],
     crossCutting: false,
+    requiresMale: true,
     basePrior: 10,
     signals: [
       { tag: 'demo:male', weight: 12, label: 'Male patient' },
@@ -2217,6 +2220,7 @@ export const DISEASES = [
     chiefComplaints: ['headache', 'abd_pain', 'sob', 'vomiting'],
     crossCutting: true,
     requiresFemale: true,
+    requiresPregnancy: true,
     basePrior: 10,
     signals: [
       { tag: 'demo:pregnant', weight: 28, label: 'Pregnant patient', redFlag: true },
@@ -2247,6 +2251,7 @@ export const DISEASES = [
     chiefComplaints: ['headache', 'ams', 'neuro_deficit'],
     crossCutting: true,
     requiresFemale: true,
+    requiresPregnancy: true,
     basePrior: 10,
     signals: [
       { tag: 'demo:pregnant', weight: 30, label: 'Pregnant / postpartum patient', redFlag: true },

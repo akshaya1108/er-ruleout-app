@@ -51,7 +51,7 @@ export const CHIEF_COMPLAINTS = [
       { id: 'abd_colicky_groin', label: 'Loin-to-groin colicky' },
       { id: 'abd_vomit', label: 'Persistent or bilious vomiting' },
       { id: 'abd_obstipation', label: 'Unable to pass flatus or stool' },
-      { id: 'abd_missed_menses', label: 'Missed period (amenorrhea)' },
+      { id: 'abd_missed_menses', label: 'Missed period (amenorrhea)', sex: 'F' },
       { id: 'abd_watery_diarrhea', label: 'Watery diarrhea' },
       { id: 'abd_bloody_diarrhea', label: 'Bloody diarrhea' },
       { id: 'abd_dysuria', label: 'Burning micturition (dysuria)' },
@@ -59,7 +59,7 @@ export const CHIEF_COMPLAINTS = [
       { id: 'abd_jaundice', label: 'Jaundice or dark urine' },
       { id: 'abd_anorexia', label: 'Anorexia' },
       { id: 'abd_nausea', label: 'Nausea' },
-      { id: 'abd_scrotal_groin', label: 'Scrotal or groin pain' }
+      { id: 'abd_scrotal_groin', label: 'Scrotal or groin pain', sex: 'M' }
     ]
   },
   {
@@ -105,9 +105,9 @@ export const CHIEF_COMPLAINTS = [
       { id: 'dys_fever', label: 'Fever or chills' },
       { id: 'dys_hematuria', label: 'Gross hematuria' },
       { id: 'dys_retention', label: 'Unable to pass urine' },
-      { id: 'dys_discharge', label: 'Urethral or vaginal discharge' },
+      { id: 'dys_discharge', label: 'Urethral or vaginal discharge', maleLabel: 'Urethral discharge', femaleLabel: 'Vaginal or urethral discharge' },
       { id: 'dys_perineal', label: 'Perineal or deep pelvic pain' },
-      { id: 'dys_missed_menses', label: 'Missed period (amenorrhea)' }
+      { id: 'dys_missed_menses', label: 'Missed period (amenorrhea)', sex: 'F' }
     ]
   },
   {
@@ -210,7 +210,7 @@ export const CHIEF_COMPLAINTS = [
       { id: 'syn_prodrome_vagal', label: 'Warmth and nausea prodrome' },
       { id: 'syn_postural', label: 'On standing up' },
       { id: 'syn_melena', label: 'Black tarry stools' },
-      { id: 'syn_bleed', label: 'Heavy PV or PR bleeding' },
+      { id: 'syn_bleed', label: 'Heavy PV or PR bleeding', maleLabel: 'Heavy PR / GI bleeding', femaleLabel: 'Heavy PV or PR bleeding' },
       { id: 'syn_chest_pain', label: 'Chest pain' },
       { id: 'syn_sob', label: 'Shortness of breath' },
       { id: 'syn_convulsions', label: 'Witnessed convulsions' },
@@ -227,9 +227,9 @@ export const CHIEF_COMPLAINTS = [
       { id: 'pre_chest_pain', label: 'Chest discomfort' },
       { id: 'pre_sob', label: 'Shortness of breath' },
       { id: 'pre_melena', label: 'Black tarry stools' },
-      { id: 'pre_bleed', label: 'Heavy PV or PR bleeding' },
+      { id: 'pre_bleed', label: 'Heavy PV or PR bleeding', maleLabel: 'Heavy PR / GI bleeding', femaleLabel: 'Heavy PV or PR bleeding' },
       { id: 'pre_dehydration', label: 'Poor intake or vomiting' },
-      { id: 'pre_missed_menses', label: 'Missed period (amenorrhea)' }
+      { id: 'pre_missed_menses', label: 'Missed period (amenorrhea)', sex: 'F' }
     ]
   },
   {
@@ -321,7 +321,7 @@ export const CHIEF_COMPLAINTS = [
       { id: 'vom_jaundice', label: 'Jaundice or dark urine' },
       { id: 'vom_eye_pain', label: 'Red painful eye or blurred vision' },
       { id: 'vom_oliguria', label: 'Minimal urine output' },
-      { id: 'vom_missed_menses', label: 'Missed period (amenorrhea)' }
+      { id: 'vom_missed_menses', label: 'Missed period (amenorrhea)', sex: 'F' }
     ]
   },
   {
@@ -396,10 +396,24 @@ for (const cc of CHIEF_COMPLAINTS) {
       ALL_SYMPTOMS.push({
         id: sym.id,
         label: sym.label,
+        maleLabel: sym.maleLabel || null,
+        femaleLabel: sym.femaleLabel || null,
+        sex: sym.sex || null,
         sourceCC: cc.label
       });
     }
   }
+}
+
+export function isOptionVisibleForSex(opt, sex) {
+  return !opt?.sex || opt.sex === sex;
+}
+
+export function getOptionLabel(opt, sex) {
+  if (!opt) return '';
+  if (sex === 'M' && opt.maleLabel) return opt.maleLabel;
+  if (sex === 'F' && opt.femaleLabel) return opt.femaleLabel;
+  return opt.label;
 }
 
 export const DURATIONS = [
@@ -672,7 +686,7 @@ export const PV_OPTIONS = [
 export const PR_OPTIONS = [
   { id: 'pr_melena', label: 'Melena on Glove' },
   { id: 'pr_fresh_bleed', label: 'Fresh PR Bleed' },
-  { id: 'pr_prostate_tender', label: 'Tender Boggy Prostate' },
+  { id: 'pr_prostate_tender', label: 'Tender Boggy Prostate', sex: 'M' },
   { id: 'pr_mass_stool', label: 'Impacted Stool / Mass' },
   { id: 'pr_lax_tone', label: 'Lax Anal Tone' }
 ];

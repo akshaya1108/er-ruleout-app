@@ -13,6 +13,8 @@ import {
   GCS_M,
   GCS_V,
   GENERAL_SKIN_OPTIONS,
+  getOptionLabel,
+  isOptionVisibleForSex,
   NEURO_EXAM_OPTIONS,
   PICCLE_OPTIONS,
   POCUS_OPTIONS,
@@ -186,24 +188,22 @@ function renderVitalRow(vitalCfg, vitalState, showNumericMap) {
   `;
 }
 
-export function renderSymptomSuggestionsHtml(query, selectedIds = []) {
+export function renderSymptomSuggestionsHtml(query, selectedIds = [], sex = 'M') {
   const trimmed = String(query || '').trim();
   if (!trimmed) return '';
   const q = trimmed.toLowerCase();
   const selectedSet = new Set(selectedIds || []);
 
-  const candidates = ALL_SYMPTOMS.filter(
-    (s) =>
-      !selectedSet.has(s.id) &&
-      (s.label.toLowerCase().includes(q) ||
-        s.sourceCC.toLowerCase().includes(q) ||
-        s.id.toLowerCase().includes(q))
-  );
+  const candidates = ALL_SYMPTOMS.filter((s) => {
+    if (selectedSet.has(s.id) || !isOptionVisibleForSex(s, sex)) return false;
+    const lbl = getOptionLabel(s, sex).toLowerCase();
+    return lbl.includes(q) || s.sourceCC.toLowerCase().includes(q) || s.id.toLowerCase().includes(q);
+  });
 
   // Rank prefix matches and label matches above source-CC matches
   candidates.sort((a, b) => {
-    const aLbl = a.label.toLowerCase();
-    const bLbl = b.label.toLowerCase();
+    const aLbl = getOptionLabel(a, sex).toLowerCase();
+    const bLbl = getOptionLabel(b, sex).toLowerCase();
     const aScore = aLbl.startsWith(q) ? 0 : aLbl.includes(q) ? 1 : 2;
     const bScore = bLbl.startsWith(q) ? 0 : bLbl.includes(q) ? 1 : 2;
     if (aScore !== bScore) return aScore - bScore;
@@ -224,7 +224,7 @@ export function renderSymptomSuggestionsHtml(query, selectedIds = []) {
           data-action="add-searched-symptom"
           data-id="${escHtml(s.id)}"
         >
-          <span class="sug-label">${escHtml(s.label)}</span>
+          <span class="sug-label">${escHtml(getOptionLabel(s, sex))}</span>
           ${s.sourceCC ? `<span class="sug-source">${escHtml(s.sourceCC)}</span>` : ''}
         </button>
       `
@@ -234,10 +234,12 @@ export function renderSymptomSuggestionsHtml(query, selectedIds = []) {
 
 export function renderInputPane({ patient, phys, uiState }) {
   const ccObj = CHIEF_COMPLAINTS.find((c) => c.id === patient.chiefComplaint);
-  const ccSymptomIds = new Set((ccObj?.symptoms || []).map((s) => s.id));
+  const visibleCcSymptoms = (ccObj?.symptoms || []).filter((s) => isOptionVisibleForSex(s, patient.sex));
+  const ccSymptomIds = new Set(visibleCcSymptoms.map((s) => s.id));
   const extraSelectedSymptoms = (patient.symptoms || [])
     .filter((id) => !ccSymptomIds.has(id))
-    .map((id) => ALL_SYMPTOMS.find((s) => s.id === id) || { id, label: id, sourceCC: '' });
+    .map((id) => ALL_SYMPTOMS.find((s) => s.id === id) || { id, label: id, sourceCC: '' })
+    .filter((s) => isOptionVisibleForSex(s, patient.sex));
   const prioritySet = new Set(ccObj?.prioritySections || []);
 
   // Section counts
@@ -258,8 +260,11 @@ export function renderInputPane({ patient, phys, uiState }) {
   const abdCount = (patient.abdomen.findings?.length || 0) + (patient.abdomen.grid?.length || 0);
   const abdStatus = getSectionStatus(abdCount, patient.abdomen.confirmedNormal);
 
+  const isFemale = patient.sex === 'F';
   const pvPrPoCount =
-    (patient.pvPrPo.pv?.length || 0) + (patient.pvPrPo.pr?.length || 0) + (patient.pvPrPo.po?.length || 0);
+    (isFemale ? patient.pvPrPo.pv?.length || 0 : 0) +
+    (patient.pvPrPo.pr?.length || 0) +
+    (patient.pvPrPo.po?.length || 0);
   const pvPrPoStatus = getSectionStatus(pvPrPoCount, false, 'Not Done / Normal');
 
   const hasAbgNumbers = Object.values(patient.vbgAbg.values || {}).some((val) => String(val).trim() !== '');
@@ -285,7 +290,7 @@ export function renderInputPane({ patient, phys, uiState }) {
     { key: 'abdomen', title: 'Per Abdomen & 9-Region Grid', icon: 'scan-line', status: abdStatus },
     { key: 'neuro', title: `Neuro / CNS (GCS ${phys.gcsTotal}/15)`, icon: 'brain', status: neuroStatus },
     { key: 'general', title: 'PICCLE, Eyes/Pupils & Skin', icon: 'eye', status: genStatus },
-    { key: 'pvPrPo', title: 'PV / PR / PO Exam', icon: 'clipboard-list', status: pvPrPoStatus },
+    { key: 'pvPrPo', title: isFemale ? 'PV / PR / PO Exam' : 'PR / PO Exam', icon: 'clipboard-list', status: pvPrPoStatus },
     { key: 'vbgAbg', title: 'VBG / ABG & Bedside POCUS', icon: 'flask-conical', status: abgStatus },
     { key: 'comorbs', title: 'Comorbidities, Meds & Risks', icon: 'pill', status: comorbStatus }
   ];
@@ -481,22 +486,28 @@ export function renderInputPane({ patient, phys, uiState }) {
 
     if (key === 'pvPrPo') {
       return `
-        <div class="sub-block">
-          <span class="sub-label">PV (Per Vaginal)</span>
-          <div class="chip-grid">
-            ${PV_OPTIONS.map((x) => {
-              const active = (patient.pvPrPo.pv || []).includes(x.id);
-              return `<button type="button" class="toggle-chip ${active ? 'is-active' : ''}" data-action="toggle-multi" data-path="pvPrPo.pv" data-id="${escHtml(x.id)}">${escHtml(x.label)}</button>`;
-            }).join('')}
-          </div>
-        </div>
+        ${
+          isFemale
+            ? `<div class="sub-block">
+                 <span class="sub-label">PV (Per Vaginal)</span>
+                 <div class="chip-grid">
+                   ${PV_OPTIONS.map((x) => {
+                     const active = (patient.pvPrPo.pv || []).includes(x.id);
+                     return `<button type="button" class="toggle-chip ${active ? 'is-active' : ''}" data-action="toggle-multi" data-path="pvPrPo.pv" data-id="${escHtml(x.id)}">${escHtml(x.label)}</button>`;
+                   }).join('')}
+                 </div>
+               </div>`
+            : ''
+        }
         <div class="sub-block">
           <span class="sub-label">PR (Per Rectal)</span>
           <div class="chip-grid">
-            ${PR_OPTIONS.map((x) => {
-              const active = (patient.pvPrPo.pr || []).includes(x.id);
-              return `<button type="button" class="toggle-chip ${active ? 'is-active' : ''}" data-action="toggle-multi" data-path="pvPrPo.pr" data-id="${escHtml(x.id)}">${escHtml(x.label)}</button>`;
-            }).join('')}
+            ${PR_OPTIONS.filter((x) => isOptionVisibleForSex(x, patient.sex))
+              .map((x) => {
+                const active = (patient.pvPrPo.pr || []).includes(x.id);
+                return `<button type="button" class="toggle-chip ${active ? 'is-active' : ''}" data-action="toggle-multi" data-path="pvPrPo.pr" data-id="${escHtml(x.id)}">${escHtml(x.label)}</button>`;
+              })
+              .join('')}
           </div>
         </div>
         <div class="sub-block">
@@ -636,10 +647,10 @@ export function renderInputPane({ patient, phys, uiState }) {
             ? `<div class="symptoms-block">
                  <span class="sub-label">Key Symptoms & Red Flags (${escHtml(ccObj.label)})</span>
                  <div class="chip-grid">
-                   ${ccObj.symptoms
+                   ${visibleCcSymptoms
                      .map((s) => {
                        const active = (patient.symptoms || []).includes(s.id);
-                       return `<button type="button" class="toggle-chip ${active ? 'is-active' : ''}" data-action="toggle-multi" data-path="symptoms" data-id="${escHtml(s.id)}">${escHtml(s.label)}</button>`;
+                       return `<button type="button" class="toggle-chip ${active ? 'is-active' : ''}" data-action="toggle-multi" data-path="symptoms" data-id="${escHtml(s.id)}">${escHtml(getOptionLabel(s, patient.sex))}</button>`;
                      })
                      .join('')}
                  </div>
@@ -655,7 +666,7 @@ export function renderInputPane({ patient, phys, uiState }) {
                    ${extraSelectedSymptoms
                      .map(
                        (s) =>
-                         `<button type="button" class="toggle-chip is-active" data-action="toggle-multi" data-path="symptoms" data-id="${escHtml(s.id)}">${escHtml(s.label)} &times;</button>`
+                         `<button type="button" class="toggle-chip is-active" data-action="toggle-multi" data-path="symptoms" data-id="${escHtml(s.id)}">${escHtml(getOptionLabel(s, patient.sex))} &times;</button>`
                      )
                      .join('')}
                  </div>
@@ -676,7 +687,7 @@ export function renderInputPane({ patient, phys, uiState }) {
               data-symptom-search="1"
             >
             <div id="symptom-suggestions" class="symptom-suggestions">
-              ${renderSymptomSuggestionsHtml(uiState.symptomQuery || '', patient.symptoms || [])}
+              ${renderSymptomSuggestionsHtml(uiState.symptomQuery || '', patient.symptoms || [], patient.sex)}
             </div>
           </div>
         </div>

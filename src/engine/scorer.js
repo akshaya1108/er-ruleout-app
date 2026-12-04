@@ -25,6 +25,15 @@ export function evaluateDifferentials(patient, sortBy = 'severity') {
     if (disease.requiresFemale && patient.sex !== 'F') {
       continue;
     }
+    if (disease.requiresMale && patient.sex !== 'M') {
+      continue;
+    }
+    if (
+      disease.requiresPregnancy &&
+      (patient.sex !== 'F' || (patient.pregnancy !== 'yes' && patient.pregnancy !== 'pregnant'))
+    ) {
+      continue;
+    }
 
     const isAnchored = Boolean(cc && disease.chiefComplaints.includes(cc));
     let rawScore = isAnchored ? disease.basePrior : 0;
@@ -51,11 +60,6 @@ export function evaluateDifferentials(patient, sortBy = 'severity') {
           });
         }
       }
-    }
-
-    // Specific reproductive safety modifier for ectopic when patient explicitly marked Pregnancy: No
-    if (disease.id === 'ectopic_pregnancy' && patient.pregnancy === 'no') {
-      rawScore -= 12;
     }
 
     // Include disease if anchored to current CC, OR if cross-cutting with significant objective triggers

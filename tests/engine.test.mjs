@@ -9,6 +9,8 @@ import {
   ECG_FINDINGS,
   EYE_PUPIL_OPTIONS,
   GENERAL_SKIN_OPTIONS,
+  getOptionLabel,
+  isOptionVisibleForSex,
   NEURO_EXAM_OPTIONS,
   PO_OPTIONS,
   PR_OPTIONS,
@@ -252,6 +254,42 @@ test('AFI and Pneumothorax remain single cards while LBP, Vertigo, Dysuria, Pres
   assert.ok(men);
   assert.equal(men.likelihoodTier, 'HIGH');
   assert.ok(ALL_SYMPTOMS.some((s) => s.id === 'fev_photophobia'));
+});
+
+test('Obstetric DDs are excluded when pregnancy is no, and sex-specific questions are filtered', () => {
+  const femNonPreg = createDefaultPatient('Bed 16');
+  femNonPreg.age = '28';
+  femNonPreg.sex = 'F';
+  femNonPreg.pregnancy = 'no';
+  femNonPreg.chiefComplaint = 'abd_pain';
+  femNonPreg.abdomen.grid = ['rif'];
+  const abdNonPreg = evaluateDifferentials(femNonPreg, 'severity');
+  assert.equal(abdNonPreg.results.some((r) => r.id === 'ectopic_pregnancy'), false);
+  assert.equal(abdNonPreg.results.some((r) => r.id === 'severe_preeclampsia'), false);
+  assert.ok(abdNonPreg.results.some((r) => r.id === 'ovarian_torsion'));
+  assert.ok(abdNonPreg.results.some((r) => r.id === 'pid'));
+  // Male-only conditions excluded for female
+  assert.equal(abdNonPreg.results.some((r) => r.id === 'testicular_torsion'), false);
+
+  femNonPreg.chiefComplaint = 'headache';
+  femNonPreg.vitals.bp = { bucket: null, sbp: '190', dbp: '118' };
+  femNonPreg.neuro.findings = ['cns_seizure'];
+  const haNonPreg = evaluateDifferentials(femNonPreg, 'severity');
+  assert.equal(haNonPreg.results.some((r) => r.id === 'severe_preeclampsia'), false);
+  assert.equal(haNonPreg.results.some((r) => r.id === 'eclampsia'), false);
+
+  // Sex filtering for options & autosuggest labels
+  assert.equal(
+    ALL_SYMPTOMS.filter((s) => isOptionVisibleForSex(s, 'M')).some((s) => /amenorrhea|missed period/i.test(s.label)),
+    false
+  );
+  assert.equal(
+    PR_OPTIONS.filter((o) => isOptionVisibleForSex(o, 'F')).some((o) => o.id === 'pr_prostate_tender'),
+    false
+  );
+  const synBleed = ALL_SYMPTOMS.find((s) => s.id === 'syn_bleed');
+  assert.equal(getOptionLabel(synBleed, 'M'), 'Heavy PR / GI bleeding');
+  assert.equal(getOptionLabel(synBleed, 'F'), 'Heavy PV or PR bleeding');
 });
 
 test('Every symptom and exam option in clinical-options.js maps (directly or via alias) to at least one disease rule', () => {
