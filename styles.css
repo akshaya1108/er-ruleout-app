@@ -173,7 +173,7 @@ button {
 
 .slot-count {
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 500;
   background: rgba(15, 23, 42, 0.22);
   padding: 2px 7px;
   border-radius: 999px;
@@ -189,7 +189,7 @@ button {
   border-radius: 12px;
   padding: 8px 10px;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 /* Tabs */
@@ -212,7 +212,7 @@ button {
   border-radius: 9px;
   padding: 8px 10px;
   font-size: 0.86rem;
-  font-weight: 700;
+  font-weight: 500;
   color: rgba(255, 255, 255, 0.88);
   background: transparent;
   transition: all 0.15s ease;
@@ -233,7 +233,7 @@ button {
   padding: 0 6px;
   border-radius: 999px;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 600;
   background: rgba(37, 99, 235, 0.15);
   color: inherit;
 }
@@ -268,7 +268,7 @@ button {
   align-items: center;
   gap: 4px;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: #fef08a;
@@ -279,7 +279,7 @@ button {
   background: #dc2626;
   color: #ffffff;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
   padding: 2px 8px;
   border-radius: 999px;
   white-space: nowrap;
@@ -345,7 +345,7 @@ button {
 .card-head h2 {
   margin: 0;
   font-size: 0.96rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
   display: flex;
   align-items: center;
@@ -373,7 +373,7 @@ button {
 
 .field-compact > span {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-muted);
@@ -389,7 +389,7 @@ button {
   background: var(--bg-soft);
   color: var(--text-main);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .field-compact input:focus,
@@ -425,7 +425,7 @@ select option:disabled {
   padding: 6px 8px;
   border-radius: 7px;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
@@ -447,7 +447,7 @@ select option:disabled {
 
 .preg-label {
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--red-dark);
 }
 
@@ -461,7 +461,7 @@ select option:disabled {
   background: var(--primary-soft);
   color: var(--text-main);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .duration-row {
@@ -472,7 +472,7 @@ select option:disabled {
 .sub-label-inline {
   display: block;
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -500,7 +500,7 @@ select option:disabled {
   background: var(--bg-soft);
   color: var(--text-main);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .symptom-search-input:focus {
@@ -535,7 +535,7 @@ select option:disabled {
   color: var(--text-main);
   text-align: left;
   font-size: 0.84rem;
-  font-weight: 600;
+  font-weight: 400;
   transition: background 0.12s ease, border-color 0.12s ease;
 }
 
@@ -557,7 +557,7 @@ select option:disabled {
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-muted);
   background: var(--bg-soft);
   padding: 2px 7px;
@@ -586,7 +586,7 @@ select option:disabled {
   border-radius: 999px;
   padding: 7px 12px;
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.2;
   transition: all 0.12s ease;
 }
@@ -623,7 +623,7 @@ select option:disabled {
 /* Vitals */
 .si-badge {
   font-size: 0.73rem;
-  font-weight: 800;
+  font-weight: 600;
   padding: 4px 9px;
   border-radius: 999px;
   background: var(--emerald-soft);
@@ -665,7 +665,7 @@ select option:disabled {
   align-items: center;
   gap: 6px;
   font-size: 0.85rem;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .vital-title .v-icon {
@@ -685,7 +685,7 @@ select option:disabled {
   border-radius: 8px;
   padding: 4px 8px;
   font-size: 0.73rem;
-  font-weight: 700;
+  font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -698,7 +698,7 @@ select option:disabled {
 
 .mini-status {
   font-size: 0.71rem;
-  font-weight: 700;
+  font-weight: 500;
   padding: 2px 7px;
   border-radius: 999px;
   white-space: nowrap;
@@ -744,7 +744,7 @@ select option:disabled {
   border-radius: 9px;
   padding: 6px 9px;
   font-size: 0.77rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .vital-pill.level-normal.is-selected {
@@ -790,7 +790,7 @@ select option:disabled {
 
 .inline-num-field span {
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
@@ -799,18 +799,18 @@ select option:disabled {
   border: none;
   background: transparent;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
   outline: none;
 }
 
 .slash-sep {
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
 .unit-tag {
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-subtle);
 }
 
@@ -826,7 +826,7 @@ select option:disabled {
 
 .o2-label {
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
@@ -836,7 +836,7 @@ select option:disabled {
   border-radius: 999px;
   padding: 4px 9px;
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .o2-chip.is-active {
@@ -895,13 +895,13 @@ select option:disabled {
 
 .acc-title {
   font-size: 0.9rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
 }
 
 .priority-tag {
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 600;
   text-transform: uppercase;
   padding: 2px 6px;
   border-radius: 6px;
@@ -946,7 +946,7 @@ select option:disabled {
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .confirm-normal-btn.is-confirmed {
@@ -957,7 +957,7 @@ select option:disabled {
 
 .mini-hint {
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--text-subtle);
 }
 
@@ -966,7 +966,7 @@ select option:disabled {
   background: none;
   color: var(--primary);
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 500;
   padding: 2px 0;
   text-align: left;
 }
@@ -990,7 +990,7 @@ select option:disabled {
 
 .gcs-axis {
   font-size: 0.74rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -1006,7 +1006,7 @@ select option:disabled {
   border-radius: 8px;
   padding: 5px 8px;
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .gcs-btn.is-active {
@@ -1035,7 +1035,7 @@ select option:disabled {
   border-radius: 10px;
   padding: 12px 6px;
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
   text-align: center;
 }
@@ -1067,7 +1067,7 @@ select option:disabled {
 
 .abg-num-grid span {
   font-size: 0.71rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -1078,7 +1078,7 @@ select option:disabled {
   border-radius: 6px;
   padding: 3px 6px;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
   background: #ffffff;
 }
 
@@ -1109,7 +1109,7 @@ select option:disabled {
   color: #ffffff;
   padding: 11px 16px;
   font-size: 0.9rem;
-  font-weight: 800;
+  font-weight: 600;
   box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
 }
 
@@ -1152,7 +1152,7 @@ select option:disabled {
 
 .dd-count-chip span {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .dd-count-chip.is-crit {
@@ -1195,7 +1195,7 @@ select option:disabled {
   padding: 7px 6px;
   border-radius: 8px;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -1214,7 +1214,7 @@ select option:disabled {
   background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
   color: #ffffff;
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 600;
   box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
   white-space: nowrap;
 }
@@ -1230,7 +1230,7 @@ select option:disabled {
   flex-wrap: wrap;
   gap: 8px;
   font-size: 0.73rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-muted);
   padding-top: 4px;
   border-top: 1px dashed var(--border);
@@ -1335,7 +1335,7 @@ select option:disabled {
   align-items: center;
   gap: 4px;
   font-size: 0.69rem;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.04em;
   padding: 3px 7px;
   border-radius: 6px;
@@ -1359,7 +1359,7 @@ select option:disabled {
 /* Likelihood Pills */
 .lik-pill {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 600;
   padding: 3px 8px;
   border-radius: 999px;
 }
@@ -1381,7 +1381,7 @@ select option:disabled {
 
 .cross-badge {
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 600;
   padding: 2px 6px;
   border-radius: 6px;
   background: var(--indigo-soft);
@@ -1390,14 +1390,14 @@ select option:disabled {
 
 .dd-score-num {
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-subtle);
 }
 
 .dd-name {
   margin: 0;
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-main);
 }
 
@@ -1416,7 +1416,7 @@ select option:disabled {
 
 .match-tag {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
   padding: 2px 7px;
   border-radius: 6px;
   background: #f1f5f9;
@@ -1442,7 +1442,7 @@ select option:disabled {
   padding-top: 7px;
   border-top: 1px dashed var(--border);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .workup-link-btn {
@@ -1469,7 +1469,7 @@ select option:disabled {
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 0.73rem;
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1491,7 +1491,7 @@ select option:disabled {
   align-items: center;
   justify-content: space-between;
   font-size: 0.85rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -1531,7 +1531,7 @@ select option:disabled {
   align-items: center;
   gap: 7px;
   font-size: 0.81rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-muted);
   text-decoration: line-through;
 }
@@ -1546,7 +1546,7 @@ select option:disabled {
   border-radius: 8px;
   padding: 4px 9px;
   font-size: 0.73rem;
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -1567,7 +1567,7 @@ select option:disabled {
   border-radius: var(--radius-sm);
   padding: 11px 16px;
   font-size: 0.88rem;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* AI Second Opinion Card */
@@ -1599,7 +1599,7 @@ select option:disabled {
   align-items: center;
   gap: 6px;
   font-size: 0.92rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--indigo);
 }
 
@@ -1667,7 +1667,7 @@ select option:disabled {
   flex-wrap: wrap;
   gap: 4px;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--primary-dark);
 }
 
@@ -1750,7 +1750,7 @@ select option:disabled {
 .sheet-header h2 {
   margin: 4px 0 0;
   font-size: 1.08rem;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .sheet-sub {
@@ -1797,7 +1797,7 @@ select option:disabled {
 
 .new-bed-fields span {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--primary-dark);
 }
 
@@ -1811,7 +1811,7 @@ select option:disabled {
   padding: 4px 8px;
   background: #ffffff;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .beds-list {
@@ -1853,19 +1853,19 @@ select option:disabled {
 }
 
 .bed-card-title {
-  font-weight: 800;
+  font-weight: 600;
   font-size: 0.94rem;
 }
 
 .bed-card-demo {
   font-size: 0.79rem;
   color: var(--text-muted);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .active-chip {
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 600;
   padding: 2px 7px;
   border-radius: 999px;
   background: var(--primary);
@@ -1874,7 +1874,7 @@ select option:disabled {
 
 .bed-card-cc {
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--text-main);
 }
 
@@ -1886,7 +1886,7 @@ select option:disabled {
 
 .stat-pill {
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 500;
   padding: 2px 7px;
   border-radius: 999px;
 }
@@ -1905,7 +1905,7 @@ select option:disabled {
   justify-content: center;
   gap: 3px;
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* Disease Detail Modal */
@@ -1918,7 +1918,7 @@ select option:disabled {
 .detail-section h3 {
   margin: 0 0 6px;
   font-size: 0.86rem;
-  font-weight: 800;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--text-muted);
@@ -1979,7 +1979,7 @@ select option:disabled {
 .findings-list li.is-present {
   background: var(--emerald-soft);
   border: 1px solid #a7f3d0;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .findings-list li .v-icon {
@@ -1994,7 +1994,7 @@ select option:disabled {
 .present-pill {
   margin-left: auto;
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 600;
   padding: 2px 6px;
   border-radius: 999px;
   background: var(--emerald);
@@ -2074,7 +2074,7 @@ select option:disabled {
 .workup-text {
   font-size: 0.85rem;
   line-height: 1.38;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 /* Toast */
@@ -2100,7 +2100,7 @@ select option:disabled {
   padding: 10px 14px;
   border-radius: 12px;
   font-size: 0.84rem;
-  font-weight: 700;
+  font-weight: 500;
   box-shadow: var(--shadow-md);
 }
 
@@ -2111,5 +2111,5 @@ select option:disabled {
   border-radius: 8px;
   padding: 5px 10px;
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 600;
 }
