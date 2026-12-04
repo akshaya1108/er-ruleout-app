@@ -2,6 +2,7 @@ import {
   ABDOMEN_9_GRID,
   ABDOMEN_OPTIONS,
   ABG_QUICK_OPTIONS,
+  ALL_SYMPTOMS,
   CHIEF_COMPLAINTS,
   COMORBS_RISKS,
   CVS_EXAM_OPTIONS,
@@ -185,8 +186,58 @@ function renderVitalRow(vitalCfg, vitalState, showNumericMap) {
   `;
 }
 
+export function renderSymptomSuggestionsHtml(query, selectedIds = []) {
+  const trimmed = String(query || '').trim();
+  if (!trimmed) return '';
+  const q = trimmed.toLowerCase();
+  const selectedSet = new Set(selectedIds || []);
+
+  const candidates = ALL_SYMPTOMS.filter(
+    (s) =>
+      !selectedSet.has(s.id) &&
+      (s.label.toLowerCase().includes(q) ||
+        s.sourceCC.toLowerCase().includes(q) ||
+        s.id.toLowerCase().includes(q))
+  );
+
+  // Rank prefix matches and label matches above source-CC matches
+  candidates.sort((a, b) => {
+    const aLbl = a.label.toLowerCase();
+    const bLbl = b.label.toLowerCase();
+    const aScore = aLbl.startsWith(q) ? 0 : aLbl.includes(q) ? 1 : 2;
+    const bScore = bLbl.startsWith(q) ? 0 : bLbl.includes(q) ? 1 : 2;
+    if (aScore !== bScore) return aScore - bScore;
+    return aLbl.localeCompare(bLbl);
+  });
+
+  const matches = candidates.slice(0, 8);
+  if (matches.length === 0) {
+    return `<div class="symptom-no-match">No matching unadded symptoms for "${escHtml(trimmed)}"</div>`;
+  }
+
+  return matches
+    .map(
+      (s) => `
+        <button
+          type="button"
+          class="symptom-suggestion-btn"
+          data-action="add-searched-symptom"
+          data-id="${escHtml(s.id)}"
+        >
+          <span class="sug-label">${escHtml(s.label)}</span>
+          ${s.sourceCC ? `<span class="sug-source">${escHtml(s.sourceCC)}</span>` : ''}
+        </button>
+      `
+    )
+    .join('');
+}
+
 export function renderInputPane({ patient, phys, uiState }) {
   const ccObj = CHIEF_COMPLAINTS.find((c) => c.id === patient.chiefComplaint);
+  const ccSymptomIds = new Set((ccObj?.symptoms || []).map((s) => s.id));
+  const extraSelectedSymptoms = (patient.symptoms || [])
+    .filter((id) => !ccSymptomIds.has(id))
+    .map((id) => ALL_SYMPTOMS.find((s) => s.id === id) || { id, label: id, sourceCC: '' });
   const prioritySet = new Set(ccObj?.prioritySections || []);
 
   // Section counts
@@ -224,7 +275,7 @@ export function renderInputPane({ patient, phys, uiState }) {
   const showGrid =
     uiState.forceShowAbdGrid ||
     (patient.abdomen.findings || []).some((id) =>
-      ['abd_tenderness', 'abd_guarding', 'abd_rebound', 'abd_rigidity', 'abd_mass'].includes(id)
+      ['abd_tenderness', 'abd_guarding', 'abd_rebound', 'abd_rigidity', 'abd_mass', 'abd_organomegaly'].includes(id)
     ) ||
     (patient.abdomen.grid?.length || 0) > 0;
 
@@ -595,6 +646,40 @@ export function renderInputPane({ patient, phys, uiState }) {
                </div>`
             : ''
         }
+
+        ${
+          extraSelectedSymptoms.length > 0
+            ? `<div class="added-symptoms-block">
+                 <span class="sub-label">Additional Selected Symptoms</span>
+                 <div class="chip-grid">
+                   ${extraSelectedSymptoms
+                     .map(
+                       (s) =>
+                         `<button type="button" class="toggle-chip is-active" data-action="toggle-multi" data-path="symptoms" data-id="${escHtml(s.id)}">${escHtml(s.label)} &times;</button>`
+                     )
+                     .join('')}
+                 </div>
+               </div>`
+            : ''
+        }
+
+        <div class="symptom-search-block">
+          <span class="sub-label">Add Symptom From Any System</span>
+          <div class="symptom-search-wrap">
+            <input
+              type="search"
+              id="symptom-search-input"
+              class="symptom-search-input"
+              placeholder="Search all symptoms (e.g. photophobia, burning micturition, melena...)"
+              autocomplete="off"
+              value="${escHtml(uiState.symptomQuery || '')}"
+              data-symptom-search="1"
+            >
+            <div id="symptom-suggestions" class="symptom-suggestions">
+              ${renderSymptomSuggestionsHtml(uiState.symptomQuery || '', patient.symptoms || [])}
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Vitals -->

@@ -8,7 +8,7 @@ import { evaluateDifferentials } from './engine/scorer.js';
 import { renderDDPane } from './ui/dd-pane.js';
 import { renderDiseaseModal } from './ui/detail-modal.js';
 import { escHtml } from './ui/icons.js';
-import { renderInputPane } from './ui/input-pane.js';
+import { renderInputPane, renderSymptomSuggestionsHtml } from './ui/input-pane.js';
 import { renderBedsModal, renderTopHeader } from './ui/patient-bar.js';
 
 const STORAGE_KEY = 'er_ruleout_state_v1';
@@ -25,7 +25,8 @@ const appState = {
     forceShowAbdGrid: false,
     showBedsModal: false,
     showRuledOut: false,
-    openDiseaseId: null
+    openDiseaseId: null,
+    symptomQuery: ''
   },
   aiState: {
     loading: false,
@@ -337,6 +338,7 @@ function handleAction(actionEl, event) {
       appState.uiState.openSections = {};
       appState.uiState.openNumericVitals = {};
       appState.uiState.forceShowAbdGrid = false;
+      appState.uiState.symptomQuery = '';
       appState.aiState = { loading: false, error: null };
       renderAll();
       scrollToPane(0, false);
@@ -352,6 +354,7 @@ function handleAction(actionEl, event) {
         appState.uiState.openSections = {};
         appState.uiState.openNumericVitals = {};
         appState.uiState.forceShowAbdGrid = false;
+        appState.uiState.symptomQuery = '';
         appState.aiState = { loading: false, error: null };
         renderAll();
       }
@@ -395,6 +398,7 @@ function handleAction(actionEl, event) {
       appState.uiState.openSections = {};
       appState.uiState.openNumericVitals = {};
       appState.uiState.forceShowAbdGrid = false;
+      appState.uiState.symptomQuery = '';
       appState.aiState = { loading: false, error: null };
       renderAll();
       showToast(`Cleared ${fresh.bedNo}`, true);
@@ -619,6 +623,18 @@ function handleAction(actionEl, event) {
       break;
     }
 
+    case 'add-searched-symptom': {
+      const id = actionEl.dataset.id;
+      if (!id) break;
+      if (!Array.isArray(patient.symptoms)) patient.symptoms = [];
+      if (!patient.symptoms.includes(id)) {
+        patient.symptoms = [...patient.symptoms, id];
+      }
+      appState.uiState.symptomQuery = '';
+      renderAll();
+      break;
+    }
+
     case 'set-sort': {
       appState.sortBy = actionEl.dataset.sort === 'likelihood' ? 'likelihood' : 'severity';
       renderAll({ skipInputPaneRebuild: true });
@@ -707,8 +723,12 @@ document.addEventListener('change', (event) => {
   const patient = getActivePatient();
 
   if (target.dataset.action === 'set-cc') {
+    const prevCC = patient.chiefComplaint;
     patient.chiefComplaint = target.value;
-    patient.symptoms = [];
+    if (prevCC && prevCC !== target.value) {
+      patient.symptoms = [];
+    }
+    appState.uiState.symptomQuery = '';
     renderAll();
     return;
   }
@@ -731,6 +751,15 @@ document.addEventListener('input', (event) => {
   const target = event.target;
   const patient = getActivePatient();
 
+  if (target.dataset.symptomSearch) {
+    appState.uiState.symptomQuery = target.value;
+    const box = document.getElementById('symptom-suggestions');
+    if (box) {
+      box.innerHTML = renderSymptomSuggestionsHtml(target.value, patient.symptoms || []);
+    }
+    return;
+  }
+
   if (target.dataset.patientInput) {
     const field = target.dataset.patientInput;
     patient[field] = target.value;
@@ -752,6 +781,23 @@ document.addEventListener('input', (event) => {
     const field = target.dataset.abgInput;
     patient.vbgAbg.values[field] = target.value;
     renderAll({ skipInputPaneRebuild: true });
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  const target = event.target;
+  if (!target?.dataset?.symptomSearch) return;
+  if (event.key === 'Enter') {
+    const firstBtn = document.querySelector('#symptom-suggestions .symptom-suggestion-btn');
+    if (firstBtn) {
+      event.preventDefault();
+      handleAction(firstBtn, event);
+    }
+  } else if (event.key === 'Escape') {
+    appState.uiState.symptomQuery = '';
+    target.value = '';
+    const box = document.getElementById('symptom-suggestions');
+    if (box) box.innerHTML = '';
   }
 });
 

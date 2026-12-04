@@ -1,3 +1,60 @@
+const SYMPTOM_EQUIVALENTS = [
+  ['dys_burning', 'fev_dysuria', 'abd_dysuria', 'flk_dysuria'],
+  ['ha_photophobia', 'fev_photophobia'],
+  ['ha_neck_pain', 'ver_neck_pain', 'tr_neck_pain'],
+  ['abd_missed_menses', 'dys_missed_menses', 'pre_missed_menses', 'vom_missed_menses'],
+  ['abd_vomit', 'ams_vomit', 'ha_vomit', 'nd_vomiting', 'ver_vomiting'],
+  ['abd_nausea', 'ha_nausea'],
+  ['cp_hemoptysis', 'sob_hemoptysis'],
+  ['cp_pleuritic', 'sob_pleuritic', 'lp_pleuritic'],
+  ['cp_radiate_back', 'abd_radiate_back'],
+  ['abd_jaundice', 'fev_jaundice', 'vom_jaundice'],
+  ['ams_headache', 'fev_headache', 'nd_severe_headache', 'ver_headache', 'vom_headache'],
+  ['sob_chronic_tb', 'fev_chronic_cough'],
+  ['sob_night_sweats', 'fev_night_sweats'],
+  ['sob_weight_loss', 'fev_weight_loss'],
+  ['sob_salivation', 'ams_op_salivation'],
+  ['sob_pesticide', 'ams_pesticide'],
+  ['sob_polyuria', 'ams_polyuria', 'vom_polyuria'],
+  ['sob_allergen', 'ana_allergen', 'rsh_allergen'],
+  ['sob_throat_tight', 'ana_throat_tight'],
+  ['ana_wheeze', 'sob_wheeze_hx'],
+  ['ana_hives', 'rsh_hives'],
+  ['rsh_eschar', 'fev_eschar'],
+  ['rsh_fever', 'ana_fever', 'bp_fever', 'dia_fever', 'dys_fever', 'flk_fever'],
+  ['bp_saddle', 'nd_saddle'],
+  ['bp_urinary_retention', 'nd_urinary_retention', 'abd_urinary_retention', 'dys_retention'],
+  ['bp_leg_weakness', 'nd_limb_weakness', 'ver_limb_weakness'],
+  ['ver_spinning', 'nd_vertigo'],
+  ['ver_ataxia', 'nd_ataxia'],
+  ['ver_diplopia', 'nd_diplopia'],
+  ['ver_dysarthria', 'nd_dysarthria'],
+  ['ver_dysphagia', 'nd_dysphagia'],
+  ['syn_melena', 'pre_melena', 'gib_melena'],
+  ['syn_bleed', 'pre_bleed'],
+  ['syn_chest_pain', 'pre_chest_pain', 'palp_chest_pain'],
+  ['syn_sob', 'pre_sob', 'lp_sob'],
+  ['syn_palpitations', 'pre_palpitations'],
+  ['syn_postural', 'pre_orthostatic'],
+  ['ams_missed_dialysis', 'palp_missed_dialysis'],
+  ['ams_oliguria', 'palp_oliguria', 'vom_oliguria', 'dia_oliguria'],
+  ['abd_obstipation', 'vom_obstipation'],
+  ['abd_watery_diarrhea', 'dia_watery'],
+  ['abd_bloody_diarrhea', 'dia_bloody'],
+  ['fev_abd_cramps', 'dia_cramps'],
+  ['dys_flank', 'fev_flank_pain'],
+  ['dys_hematuria', 'flk_hematuria'],
+  ['lp_pain_disprop', 'rsh_pain_disprop'],
+  ['nd_snakebite', 'lp_snake_bite']
+];
+
+const SYMPTOM_ALIAS_MAP = new Map();
+for (const group of SYMPTOM_EQUIVALENTS) {
+  for (const id of group) {
+    SYMPTOM_ALIAS_MAP.set(id, group);
+  }
+}
+
 export function createDefaultPatient(bedNo = 'Bed 1') {
   return {
     id: `pt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -160,7 +217,11 @@ export function extractPhysiology(patient) {
   }
 
   if (patient.duration) tags.add(`dur:${patient.duration}`);
-  (patient.symptoms || []).forEach((s) => tags.add(`sym:${s}`));
+  (patient.symptoms || []).forEach((s) => {
+    tags.add(`sym:${s}`);
+    const group = SYMPTOM_ALIAS_MAP.get(s);
+    if (group) group.forEach((alias) => tags.add(`sym:${alias}`));
+  });
 
   // Vitals normalization
   const bpNumBucket = classifyVitalNumber('bp', patient.vitals.bp.sbp, patient.vitals.bp.dbp);
